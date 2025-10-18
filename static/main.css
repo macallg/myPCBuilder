@@ -1,0 +1,12 @@
+body {
+    background-color: white;
+    color: black;
+}
+
+/* Dark mode for users who prefer it */
+@media (prefers-color-scheme: dark) {
+    body {
+        background-color: #121212;
+        color: #f0f0f0;
+    }
+}
