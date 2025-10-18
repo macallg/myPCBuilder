@@ -1,13 +1,11 @@
-<!DOCTYPE html>
-<html lang=""en">
-<head>
-    <meta charset = "UTF-8">
-    <meta name=""viewport" content=""width=device-width, initial-sclae="1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-    <title>MyPCBuilder</title>
-</head>
-<body>
-    MyPCBuilder
-</body>
-</html>
+{% extends 'base.html' %}
+
+{% block head %}
+<title>MyPCBuilder</title>
+{%endblock %}
+
+{% block body %}
+<div class="content">
+    <h1 style= "text-align: center">Beginning of MyPCBuilder!(IN PROGRESS)</h1>
+</div>
+{%endblock}
