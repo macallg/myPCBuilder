@@ -1,7 +1,7 @@
 Flask==3.1.2
 Gunicorn==23.0.0
 #TODO
-"""SQLAlchemy==2.0.44
-python-dotenv==1.1.1
-Flask-Cors==6.0.1
-requests==2.32.5"""
+#SQLAlchemy==2.0.44
+#python-dotenv==1.1.1
+#Flask-Cors==6.0.1
+#requests==2.32.5
