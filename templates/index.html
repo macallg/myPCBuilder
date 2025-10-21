@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
+<!--The head that gives the charset, description, and the title for the tab-->
+<!--the head also connects the css file-->
 <head>
   <meta charset="UTF-8">
   <meta name="description" content="This is the main page for MyPcBuilder">
@@ -7,24 +9,27 @@
   <title>MyPcBuilder</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
 </head>
+<!--The body part to display the title and the three linked buttons-->
 <body>
+  <!--title-->
   <header>
     <h1>MyPcBuilder</h1>
   </header>
-
+<!--All three buttons linking to different web pages-->
   <div class="buttons">
+    <!--a button linking too parts page-->
     <section>
       <a href="Parts.html">
         <img src="{{ url_for('static', filename='images/Parts.jpg') }}" alt="Parts">
       </a>
     </section>
-
+    <!--A button link too mybuilds page-->
     <section>
       <a href="MyBuild.html">
         <img src="{{ url_for('static', filename='images/MyBuild.jpg') }}" alt="My Build">
       </a>
     </section>
-
+    <!--A button linking to the feed page-->
     <section>
       <a href="Feed.html">
         <img src="{{ url_for('static', filename='images/Feed.jpg') }}" alt="Feed">
@@ -33,3 +38,4 @@
   </div>
 </body>
 </html>
+
