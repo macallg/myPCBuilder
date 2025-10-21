@@ -1,13 +1,35 @@
-{% extends 'base.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="This is the main page for MyPcBuilder">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyPcBuilder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+</head>
+<body>
+  <header>
+    <h1>MyPcBuilder</h1>
+  </header>
 
-{% block head %}
-<title>MyPCBuilder</title>
-{% endblock %}
+  <div class="buttons">
+    <section>
+      <a href="Parts.html">
+        <img src="{{ url_for('static', filename='images/Parts.jpg') }}" alt="Parts">
+      </a>
+    </section>
 
-{% block body %}
-<div class="content">
-    <h1 style= "text-align: center">Beginning of MyPCBuilder!(IN PROGRESS)</h1>
-    <p align="center"><a href=sign_up ><button class=grey style="height:75px;width:150px">Sign Up</button></a></p>
-     <p align="center"><a href=sign_in ><button class=grey style="height:75px;width:150px">Sign In</button></a></p>
-</div>
-{% endblock %}
+    <section>
+      <a href="MyBuild.html">
+        <img src="{{ url_for('static', filename='images/MyBuild.jpg') }}" alt="My Build">
+      </a>
+    </section>
+
+    <section>
+      <a href="Feed.html">
+        <img src="{{ url_for('static', filename='images/Feed.jpg') }}" alt="Feed">
+      </a>
+    </section>
+  </div>
+</body>
+</html>
