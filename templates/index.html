@@ -48,6 +48,27 @@
       transform: scale(1.1);
       opacity: 0.85;
     }
+    .account {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      margin-top: 60px;
+    }
+
+    .account img {
+      width: 200px;
+      height: auto;
+      border-radius: 12px;
+      border: 3px solid #333;
+      cursor: pointer;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    .account img:hover {
+      transform: scale(1.1);
+      opacity: 0.85;
+    }
   </style>
 {% endblock %}
 <!--The body part to display the title and the three linked buttons-->
@@ -59,17 +80,24 @@
 <!--All three buttons linking to different web pages-->
   <div class="buttons">
     <!--a button linking too parts page-->
-      <a href="Parts.html">
+      <a href="{{ url_for('Parts') }}">
         <img src="{{ url_for('static', filename='images/Parts.jpg') }}" alt="Parts">
       </a>
     <!--A button link too mybuilds page-->
-      <a href="MyBuild.html">
+      <a href="{{ url_for('MyBuild') }}">
         <img src="{{ url_for('static', filename='images/MyBuild.jpg') }}" alt="My Build">
       </a>
     <!--A button linking to the feed page-->
-      <a href="Feed.html">
+      <a href="{{ url_for('Feed') }}">
         <img src="{{ url_for('static', filename='images/Feed.jpg') }}" alt="Feed">
       </a>
   </div>
+  <div class="account">
+    <a href="{{ url_for('login') }}">
+        <img src="{{ url_for('static', filename='images/Sign-in.jpg') }}" alt="log-in">
+      </a>
+      <a href="{{ url_for('register') }}">
+        <img src="{{ url_for('static', filename='images/Sign-up.jpg') }}" alt="Register">
+      </a>
+  </div>
 {% endblock %}
-
