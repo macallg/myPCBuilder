@@ -1,16 +1,57 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
 <!--The head that gives the charset, description, and the title for the tab-->
 <!--the head also connects the css file-->
-<head>
+{% block head %}
   <meta charset="UTF-8">
   <meta name="description" content="This is the main page for MyPcBuilder">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MyPcBuilder</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
-</head>
+  <style>
+      h1 {
+    border: 3px solid black;
+    padding: 10px 20px;
+    text-align: center;
+    width: fit-content;
+    margin: 30px auto 10px auto;  
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 2rem;
+    }
+    body {
+      display: flex;
+      flex-direction: column;  
+      align-items: center;     
+      margin: 0;
+      background-color: #ffffff;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;     
+    }
+    .buttons {
+      display: flex;
+      flex-direction: row;     
+      justify-content: center; 
+      align-items: center;     
+      gap: 40px;               
+      margin-top: 50px;        
+    }
+
+    .buttons img {
+      width: 300px;            
+      height: auto;
+      border-radius: 15px;
+      border: 4px solid #333;
+      cursor: pointer;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    .buttons img:hover {
+      transform: scale(1.1);
+      opacity: 0.85;
+    }
+  </style>
+{% endblock %}
 <!--The body part to display the title and the three linked buttons-->
-<body>
+{% block body %}
   <!--title-->
   <header>
     <h1>MyPcBuilder</h1>
@@ -18,24 +59,17 @@
 <!--All three buttons linking to different web pages-->
   <div class="buttons">
     <!--a button linking too parts page-->
-    <section>
       <a href="Parts.html">
         <img src="{{ url_for('static', filename='images/Parts.jpg') }}" alt="Parts">
       </a>
-    </section>
     <!--A button link too mybuilds page-->
-    <section>
       <a href="MyBuild.html">
         <img src="{{ url_for('static', filename='images/MyBuild.jpg') }}" alt="My Build">
       </a>
-    </section>
     <!--A button linking to the feed page-->
-    <section>
       <a href="Feed.html">
         <img src="{{ url_for('static', filename='images/Feed.jpg') }}" alt="Feed">
       </a>
-    </section>
   </div>
-</body>
-</html>
+{% endblock %}
 
