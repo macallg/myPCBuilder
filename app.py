@@ -24,3 +24,15 @@ def sign_in():
         else: 
             return render_template('login.html', error="Please enter both username and password")
     return render_template('login.html')
+
+@app.route('/Parts')
+def parts():
+    return render_template('Parts.html')
+
+@app.route('/Feed')
+def parts():
+    return render_template('Feed.html')
+
+@app.route('/MyBuild')
+def parts():
+    return render_template('MyBuild.html')
