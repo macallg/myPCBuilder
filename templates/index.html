@@ -2,10 +2,6 @@
 <!--The head that gives the charset, description, and the title for the tab-->
 <!--the head also connects the css file-->
 {% block head %}
-  <!--<meta charset="UTF-8">
-  <meta name="description" content="This is the main page for MyPcBuilder">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
   <title>MyPcBuilder</title>
 {% endblock %}
 <!--The body part to display the title and the three linked buttons-->
@@ -33,10 +29,10 @@
 
   <div class="account">
     <a href="{{ url_for('login') }}">
-        <img src="{{ url_for('static', filename='images/sign_in.jpg') }}" alt="log-in">
+        <img src="{{ url_for('static', filename='images/Sign-In.jpg') }}" alt="log-in">
       </a>
       <a href="{{ url_for('register') }}">
-        <img src="{{ url_for('static', filename='images/sign_up.jpg') }}" alt="Register">
+        <img src="{{ url_for('static', filename='images/Sign-Up.jpg') }}" alt="Register">
       </a>
   </div>
 {% endblock %}
