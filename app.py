@@ -30,9 +30,9 @@ def parts():
     return render_template('Parts.html')
 
 @app.route('/Feed')
-def parts():
+def feed():
     return render_template('Feed.html')
 
 @app.route('/MyBuild')
-def parts():
+def my_build():
     return render_template('MyBuild.html')
