@@ -8,13 +8,13 @@ def home():
     return render_template('index.html')
 
 #handles when users click "sign up" button
-@app.route('/sign_up')
-def sign_up():
+@app.route('/register')
+def register():
     return render_template('register.html')
 
 #handles when users click "sign in" button
-@app.route('/sign_in', methods=['GET', 'POST'])
-def sign_in():
+@app.route('/login', methods=['GET', 'POST'])
+def login():
     if request.method == 'POST':
         username = request.form.get('username')
         password = request.form.get('password')
@@ -25,14 +25,14 @@ def sign_in():
             return render_template('login.html', error="Please enter both username and password")
     return render_template('login.html')
 
-@app.route('/Parts')
+@app.route('/parts')
 def parts():
-    return render_template('Parts.html')
+    return render_template('parts.html')
 
-@app.route('/Feed')
+@app.route('/feed')
 def feed():
-    return render_template('Feed.html')
+    return render_template('feed.html')
 
-@app.route('/MyBuild')
+@app.route('/my_build')
 def my_build():
-    return render_template('MyBuild.html')
+    return render_template('my_build.html')
