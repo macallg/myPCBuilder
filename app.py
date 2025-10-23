@@ -35,8 +35,8 @@ def register():
         try:
             conn = get_db_connection_sign_up()
             with conn.cursor() as cursor:
-                sql = "INSERT INTO users (username, password_hash) VALUES (%s, %s)"
-                cursor.excecute(sql, (username, hashed_pw))
+                sql = "INSERT INTO app_users (username, password_hash) VALUES (%s, %s)"
+                cursor.execute(sql, (username, hashed_pw))
             conn.commit()
         except pymysql.err.IntegrityError:
             #Username exists
