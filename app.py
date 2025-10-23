@@ -30,7 +30,7 @@ def register():
         if not username or not password:
             return render_template('register.html', error="Please fill out all fields.")
         
-        hashed_pw = bcrypt.generate_password_hash(password).decode('utf-8')
+        hashed_pw = bcrypt.generate_password_hash(password)
 
         try:
             conn = get_db_connection_sign_up()
@@ -41,6 +41,9 @@ def register():
         except pymysql.err.IntegrityError:
             #Username exists
             return render_template('register.html', error="Username already exists.")
+        except Exception as e:
+            print("Signup error:", e)
+            return render_template('register.html', error="Internal error. Check logs.")
         finally:
             conn.close()
 
