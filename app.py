@@ -1,6 +1,19 @@
 from flask import Flask, render_template, redirect, request
+from flask_bcrypt import Bcrypt
+import pymysql
+import os
 
 app=Flask(__name__)
+bcrypt = Bcrypt(app)
+
+def get_db_connection_sign_up():
+    return pymysql.connect(
+        host=os.getenv('db_host'),
+        user=os.getenv('db_user_manager'),
+        password=os.getenv('db_password'),
+        database=os.getenv('db_name'),
+        cursorclass=pymysql.cursors.DictCursor
+    )
 
 #Starting page
 @app.route('/')
@@ -10,6 +23,29 @@ def home():
 #handles when users click "sign up" button
 @app.route('/register')
 def register():
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+
+        if not username or not password:
+            return render_template('register.html', error="Please fill out all fields.")
+        
+        hashed_pw = bcrypt.generate_password_hash(password).decode('utf-8')
+
+        try:
+            conn = get_db_connection_sign_up()
+            with conn.cursor() as cursor:
+                sql = "INSTERT INTO users (username, password_hash) VALUES (%s, %s)"
+                cursor.excecute(sql, (username, hashed_pw))
+            conn.commit()
+        except pymysql.err.IntegrityError:
+            #Username exists
+            return render_template('register.html', error="Username already exists.")
+        finally:
+            conn.close()
+
+        return redirect('/login')
+    
     return render_template('register.html')
 
 #handles when users click "sign in" button
@@ -36,23 +72,3 @@ def feed():
 @app.route('/my_build')
 def my_build():
     return render_template('my_build.html')
-
-import os
-import pymysql
-
-@app.route('/test-db')
-def test_db():
-    try:
-        conn=pymysql.connect(
-            host = os.getenv('db_host'),
-            user = os.getenv('db_user'),
-            password = os.getenv('db_password'),
-            database=os.getenv('db_name')
-        )
-        with conn.cursor() as cursor:
-            cursor.execute("SELECT VERSION()")
-            version = cursor.fetchone()
-        conn.close()
-        return f"Database connection successful! MySQL version: {version[0]}"
-    except Exception as e:
-        return f"Database connection failed: {str(e)}"
