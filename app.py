@@ -36,3 +36,23 @@ def feed():
 @app.route('/my_build')
 def my_build():
     return render_template('my_build.html')
+
+import os
+import pymysql
+
+@app.route('/test-db')
+def test_db():
+    try:
+        conn=pymysql.connect(
+            host = os.getenv('db_host'),
+            user = os.getenv('db_user'),
+            password = os.getenv('db_password'),
+            database=os.getenv('db_name')
+        )
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT VERSION()")
+            version = cursor.fetchone()
+        conn.close()
+        return f"Database connection successful! MySQL version: {version[0]}"
+    except Exception as e:
+        return f"Database connection failed: {str(e)}"
