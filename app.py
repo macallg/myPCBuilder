@@ -21,7 +21,7 @@ def home():
     return render_template('index.html')
 
 #handles when users click "sign up" button
-@app.route('/register')
+@app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
         username = request.form.get('username')
