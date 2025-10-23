@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, request
+from flask import Flask, render_template, redirect, request, session
 from flask_bcrypt import Bcrypt
 import pymysql
 import os
@@ -6,7 +6,7 @@ import os
 app=Flask(__name__)
 bcrypt = Bcrypt(app)
 
-def get_db_connection_sign_up():
+def get_db_connection_credential():
     return pymysql.connect(
         host=os.getenv('db_host'),
         user=os.getenv('db_user_manager'),
@@ -33,7 +33,7 @@ def register():
         hashed_pw = bcrypt.generate_password_hash(password)
 
         try:
-            conn = get_db_connection_sign_up()
+            conn = get_db_connection_credential()
             with conn.cursor() as cursor:
                 sql = "INSERT INTO app_users (username, password_hash) VALUES (%s, %s)"
                 cursor.execute(sql, (username, hashed_pw))
@@ -57,11 +57,30 @@ def login():
     if request.method == 'POST':
         username = request.form.get('username')
         password = request.form.get('password')
-        if username and password:
-            #No database yet, just redirect back to home
-            return redirect('/')
-        else: 
-            return render_template('login.html', error="Please enter both username and password")
+        if not username or not password:
+           return render_template('login.html', error="Please enter both username and password")
+        
+        try:
+            conn = get_db_connection_credential()
+            with conn.cursor() as cursor:
+                sql = "SELECT * FROM app_users WHERE username = %s"
+                cursor.execute(sql, (username,))
+                user = cursor.fetchone()
+        except Exception as e:
+            print("Login DB error:", e)
+            return render_template('login.html', error="Internal error. Try again later.")
+        finally:
+            conn.close()
+
+        if user:
+            if bcrypt.check_password_hash(user['password_hash'], password):
+
+                return redirect('/')
+            else:
+                return render_template('login.html', error="Incorrect username or password")
+        else:
+            return render_template('login.html', error="Incorrect username or password")
+            
     return render_template('login.html')
 
 @app.route('/parts')
