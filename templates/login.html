@@ -8,9 +8,14 @@
 <div class="content">
     <h1 style="text-align: center">Sign in to MyPCBuilder with your account!</h1>
 
-    {% if error %}
-      <p style="color:red;">{{ error }}</p>
-    {% endif %}
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for msg in messages %}
+      <p style="color:red;">{{ msg }}</p>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
 
     <div class="form">
         <form action="{{ url_for('login') }}" method="POST">

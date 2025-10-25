@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, request, session
+from flask import Flask, render_template, redirect, request, session, flash, get_flashed_messages
 from flask_bcrypt import Bcrypt
 import pymysql
 import os
@@ -106,5 +106,6 @@ def feed():
 @app.route('/my_build')
 def my_build():
     if 'username' not in session:
+        flash("You must be signed in to view your builds.")
         return redirect('/login')
     return render_template('my_build.html')
