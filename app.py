@@ -5,6 +5,7 @@ import os
 
 app=Flask(__name__)
 bcrypt = Bcrypt(app)
+app.secret_key = os.getenv('SECRET_KEY')
 
 def get_db_connection_credential():
     return pymysql.connect(
@@ -32,6 +33,7 @@ def register():
         
         hashed_pw = bcrypt.generate_password_hash(password)
 
+        conn = None
         try:
             conn = get_db_connection_credential()
             with conn.cursor() as cursor:
@@ -60,6 +62,7 @@ def login():
         if not username or not password:
            return render_template('login.html', error="Please enter both username and password")
         
+        conn = None
         try:
             conn = get_db_connection_credential()
             with conn.cursor() as cursor:
@@ -74,7 +77,7 @@ def login():
 
         if user:
             if bcrypt.check_password_hash(user['password_hash'], password):
-
+                session['username'] = user['username']
                 return redirect('/')
             else:
                 return render_template('login.html', error="Incorrect username or password")
@@ -82,6 +85,15 @@ def login():
             return render_template('login.html', error="Incorrect username or password")
             
     return render_template('login.html')
+
+@app.context_processor
+def signed_in_user():
+    return dict(current_user=session.get('username'))
+
+@app.route('/logout')
+def logout():
+    session.pop('username', None)
+    return redirect("/")
 
 @app.route('/parts')
 def parts():
@@ -93,4 +105,6 @@ def feed():
 
 @app.route('/my_build')
 def my_build():
+    if 'username' not in session:
+        return redirect('/login')
     return render_template('my_build.html')
