@@ -1,14 +1,18 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="description" content="This is the page where users can choose there own builds">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Builds</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='MyBuild.css') }}">
-</head>
-<body>
-    <header>
+{% extends 'base.html' %}
+
+{% block head %}
+<title>Builds</title>
+<meta charset="UTF-8">
+<meta name="description" content="Users can choose there own builds">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% endblock %}
+
+{% block body %}
+<header>
+    <style> text-align:center </style>
     <h1>My Builds</h1>
-  </header>
-</body>
+</header>
+<div class="content">
+    <p style="text-align: center">View others builds!</p>
+</div>
+{% endblock %}
