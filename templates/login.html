@@ -1,36 +1,36 @@
-    {% extends 'base.html' %}
+{% extends 'base.html' %}
 
-    {% block head %}
-        <title>Login | MyPCBuilder</title>
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/authentication.css') }}">
-    {% endblock %}
+{% block head %}
+<title>Login | MyPCBuilder</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/authentication.css') }}">
+{% endblock %}
 
-    {% block body %}
-        <div class="content">
-            <div class = "form">
-                <h3>Login</h3>
+{% block body %}
+<div class="content">
+    <div class="form">
+        <h3>Login</h3>
 
 
-                {% with messages = get_flashed_messages() %}
-                    {% if messages %}
-                        <div class ="flash-messages">
-                            {% for msg in messages %}
-                                <p style="color:red;">{{ msg }}</p>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                {% endwith %}
-
-            <form action="{{ url_for('login') }}" method="POST">
-                <label for="username">Username:</label>
-                <input type="text" name="username" id="username" required autocomplete="username">
-
-                <label for="password">Password:</label>
-                <input type="password" name="password" id="password" required autocomplete="current-password">
-
-                <button type="submit">Login</button>
-            </form>
-            <p>Don't have an account? <a href="{{ url_for('register') }}">Sign up</a></p>
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for msg in messages %}
+            <p style="color:red;">{{ msg }}</p>
+            {% endfor %}
         </div>
+        {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('login') }}" method="POST">
+            <label for="username">Username:</label>
+            <input type="text" name="username" id="username" required autocomplete="username">
+
+            <label for="password">Password:</label>
+            <input type="password" name="password" id="password" required autocomplete="current-password">
+
+            <button type="submit">Login</button>
+        </form>
+        <p>Don't have an account? <a href="{{ url_for('register') }}">Sign up</a></p>
     </div>
-    {% endblock %}
+</div>
+{% endblock %}

@@ -29,7 +29,8 @@ def register():
         password = request.form.get('password')
 
         if not username or not password:
-            return render_template('register.html', error="Please fill out all fields.")
+            flash("Please fill out all fields.")
+            return redirect(url_for('register'))
         
         hashed_pw = bcrypt.generate_password_hash(password)
 
