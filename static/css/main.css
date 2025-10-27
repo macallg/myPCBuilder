@@ -9,7 +9,22 @@ body {
   justify-content: center;
   min-height: 100vh;
 }
-
+.MyBuild_Header{
+  position: fixed;       /* stays at top */
+    top: 0;                /* stick to top */
+    left: 50%;             /* move to horizontal center */
+    transform: translateX(-50%); /* perfectly center it */
+    text-align: center;
+    width: 100%;
+    z-index: 1001;         /* appear above buttons */
+    background-color: transparent;
+}
+.MyBuild_Header h1{
+  font-size: 2.5rem;
+    color: #fff;
+    margin: 15px 0;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+}
 header h3 {
   font-size: 2.5rem;
   text-align: center;
