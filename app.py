@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, request, session, flash, get_flashed_messages
+from flask import Flask, render_template, redirect, request, session, flash, get_flashed_messages, url_for
 from flask_bcrypt import Bcrypt
 import pymysql
 import os
@@ -60,7 +60,8 @@ def login():
         username = request.form.get('username')
         password = request.form.get('password')
         if not username or not password:
-           return render_template('login.html', error="Please enter both username and password")
+           flash("Please enter both username and password")
+           return redirect(url_for('login'))
         
         conn = None
         try:
@@ -80,9 +81,11 @@ def login():
                 session['username'] = user['username']
                 return redirect('/')
             else:
-                return render_template('login.html', error="Incorrect username or password")
+                flash("Incorrect username or password")
+                return redirect(url_for('login'))
         else:
-            return render_template('login.html', error="Incorrect username or password")
+            flash("Incorrect username or password")
+            return redirect(url_for('login'))
             
     return render_template('login.html')
 
