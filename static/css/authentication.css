@@ -17,6 +17,15 @@ body {
     box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
 }
 
+.app-label {
+    text-align: center;
+    font-size: 32px;
+    color: #bbbbbb;
+    margin-bottom: 15px;
+    letter-spacing: 0.5px;
+}
+
+
 h3 {
     text-align: center;
     margin-bottom: 25px;
