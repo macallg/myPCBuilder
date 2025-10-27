@@ -1,3 +1,4 @@
+/* --- General layout --- */
 body {
   background-color: #080710;
   color: #fff;
@@ -6,34 +7,89 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   min-height: 100vh;
 }
-.MyBuild_Header{
-  position: fixed;       
-    top: 0;                
-    left: 50%;             
-    transform: translateX(-50%); 
-    text-align: center;
-    width: 100%;
-    z-index: 1001;         
-    background-color: transparent;
-}
-.MyBuild_Header h1{
-  font-size: 2.5rem;
-    color: #fff;
-    margin: 15px 0;
-    text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
-}
-header h3 {
-  font-size: 2.5rem;
-  text-align: center;
-  margin-bottom: 25px;
-  font-weight: bold;
-  color: #d9d9d9; 
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.15); 
+
+/* --- Top navigation bar --- */
+.top-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center; /* centers the title */
+  z-index: 1002;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
+/* --- Home button (top-left) --- */
+.home-button {
+  position: absolute;
+  left: 20px;
+  padding: 10px 20px;
+  background-color: #fff;
+  color: #080710;
+  font-weight: bold;
+  text-decoration: none;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 10px rgba(255,255,255,0.15);
+}
+
+.home-button:hover {
+  background-color: #e0e0e0;
+  transform: scale(1.05);
+  box-shadow: 0 0 12px rgba(255,255,255,0.3);
+}
+
+/* --- Page title centered in nav --- */
+.page-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+}
+
+/* --- Left side build buttons --- */
+.left-build-buttons {
+  position: fixed;       
+  top: 50%;              
+  left: 0;              
+  transform: translateY(-50%); 
+  display: flex;
+  flex-direction: column; 
+  gap: 10px;              
+  padding: 10px;
+  background-color: #f0f0f0; 
+  border-right: 2px solid #ccc; 
+  z-index: 1000;
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.left-build-buttons button {
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  border: 1px solid #888;
+  border-radius: 5px;
+  background-color: #fff;
+  transition: all 0.2s ease;
+}
+
+.left-build-buttons button:hover {
+  background-color: #e0e0e0;
+  transform: scale(1.05);
+}
+
+/* --- Other page elements --- */
 .buttons {
   background-color: rgba(255, 255, 255, 0.08);
   border-radius: 15px;
@@ -43,6 +99,7 @@ header h3 {
   text-align: center;
   box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);   
   border: 1px solid rgba(255, 255, 255, 0.2);
+  margin-top: 100px; /* so content doesn’t hide behind top nav */
 }
 
 .builds,
@@ -53,40 +110,7 @@ header h3 {
   gap: 25px;
   margin-top: 25px;
 }
-.top-nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 70px;
-  background-color: rgba(255, 255, 255, 0.1);
-  border-bottom: 2px solid rgba(255, 255, 255, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center; 
-  z-index: 1002;
-  backdrop-filter: blur(10px);
-}
 
-.home-button {
-  position: absolute;
-  left: 20px;
-  padding: 10px 20px;
-  background-color: white;
-  color: #080710;
-  font-weight: bold;
-  text-decoration: none;
-  border-radius: 8px;
-  border: 2px solid #ccc;
-  transition: all 0.3s ease;
-  box-shadow: 0 0 10px rgba(255,255,255,0.2);
-}
-
-.home-button:hover {
-  background-color: #e0e0e0;
-  transform: scale(1.05);
-  box-shadow: 0 0 12px rgba(255,255,255,0.4);
-}
 .builds img,
 .account img {
   width: clamp(120px, 25vw, 180px);
@@ -108,9 +132,10 @@ p {
   margin-bottom: 15px;
 }
 
+/* --- Responsive adjustments --- */
 @media (max-width: 600px) {
-  header h1 {
-    font-size: 2rem;
+  .page-title {
+    font-size: 1.5rem;
   }
 
   .buttons {
@@ -123,33 +148,4 @@ p {
     width: 70%;
     max-width: 200px;
   }
-}
-
-.left-build-buttons {
-  position: fixed;       
-  top: 50%;              
-  left: 0;              
-  transform: translateY(-50%); 
-  display: flex;
-  flex-direction: column; 
-  gap: 10px;              
-  padding: 10px;
-  background-color: #f0f0f0; 
-  border-right: 2px solid #ccc; 
-  z-index: 1000;
-}
-
-.left-build-buttons button {
-  padding: 10px 20px;
-  font-size: 16px;
-  cursor: pointer;
-  border: 1px solid #888;
-  border-radius: 5px;
-  background-color: #fff;
-  transition: all 0.2s ease;
-}
-
-.left-build-buttons button:hover {
-  background-color: #e0e0e0;
-  transform: scale(1.05);
 }
