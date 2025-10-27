@@ -77,7 +77,7 @@ p {
   }
 }
 
-left-build-buttons {
+.left-build-buttons {
   position: fixed;       
   top: 50%;              
   left: 0;              
