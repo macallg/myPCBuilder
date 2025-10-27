@@ -10,11 +10,13 @@ body {
 }
 
 .form {
-    width: 400px;
+    width: 90%;
+    max-width: 400px;
     background-color: rgba(255, 255, 255, 0.08);
     border-radius: 10px;
-    padding: 40px;
+    padding: 30px;
     box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+    box-sizing: border-box;
 }
 
 .app-label {
@@ -25,6 +27,26 @@ body {
     letter-spacing: 0.5px;
 }
 
+.top-nav {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.home-button {
+    text-decoration: none;
+    background-color: #ffffff;
+    color: #080710;
+    padding: 10px 18px;
+    font-weight: 600;
+    border-radius: 5px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.home-button:hover {
+    background-color: #dddddd;
+    transform: scale(1.03);
+}
 
 h3 {
     text-align: center;

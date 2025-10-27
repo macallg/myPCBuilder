@@ -43,10 +43,12 @@ def register():
             conn.commit()
         except pymysql.err.IntegrityError:
             #Username exists
-            return render_template('register.html', error="Username already exists.")
+            flash("Username already exists")
+            return redirect(url_for('register'))
         except Exception as e:
             print("Signup error:", e)
-            return render_template('register.html', error="Internal error. Check logs.")
+            flash("Sorry, we ran into a problem. Try again later")
+            return redirect(url_for('register'))
         finally:
             conn.close()
 
