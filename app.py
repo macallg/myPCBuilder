@@ -125,7 +125,7 @@ def search():
     - Keeps original structure for stability
     """
     q = request.args.get("q", "").strip().lower()
-    category = request.args.get("category", "all")
+    category = request.args.get("category", "all").strip().lower()
 
     print(f"[DEBUG] Search query: '{q}', Category: '{category}'")
 
