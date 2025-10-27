@@ -143,7 +143,7 @@ def search():
         "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "modular"]},
         "cases": {"name_col": "name", "extra_cols": ["type"]},
         "cpucoolers": {"name_col": "name", "extra_cols": ["rpm_min", "rpm_max"]},
-        "case_fans": {"name_col": "name", "extra_cols": ["rpm"]},
+        "case_fans": {"name_col": "name", "extra_cols": ["rpm_max"]},
         "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "type"]},
     }
 
