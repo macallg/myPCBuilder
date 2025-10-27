@@ -141,6 +141,7 @@ def search():
 
     try:
         conn = get_db_connection_credential()
+        cursor = conn.cursor(dictionary=True)
         all_results = []
 
        
@@ -185,7 +186,7 @@ def search():
 
         print(f"[DEBUG] Found {len(all_results)} total results for '{q}'")
 
-    except Error as e:
+    except Exception as e:
         print(f"[ERROR] Database error during search: {e}")
         return jsonify([]), 500
 
