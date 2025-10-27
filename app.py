@@ -136,15 +136,19 @@ def search():
 
     #Table configurations
     table_configs = {
-        "gpus": {"name_col": "name", "extra_cols": ["memory", "core_clock"]},
-        "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
-        "motherboards": {"name_col": "name", "extra_cols": ["socket", "chipset"]},
-        "memory": {"name_col": "name", "extra_cols": ["capacity", "speed"]},
-        "powersupplies": {"name_col": "name", "extra_cols": ["wattage"]},
-        "cases": {"name_col": "name", "extra_cols": ["type"]},
-        "cpucoolers": {"name_col": "name", "extra_cols": ["fan_rpm"]},
-        "case_fans": {"name_col": "name", "extra_cols": ["rpm", "size"]},
-        "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "rpm"]},
+    "gpus": {"name_col": "name", "extra_cols": ["memory", "core_clock", "price"]},
+    "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock", "price"]},
+    "motherboards": {"name_col": "name", "extra_cols": ["socket", "chipset", "price"]},
+    "memory": {"name_col": "name", "extra_cols": ["capacity", "speed", "price"]},
+    "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "price"]},
+    "cases": {"name_col": "name", "extra_cols": ["type", "price"]},
+    "cpucoolers": {"name_col": "name", "extra_cols": ["fan_rpm", "price"]},
+    "case_fans": {"name_col": "name", "extra_cols": ["rpm", "size", "price"]},
+    "internalharddrives": {"name_col": "name",
+        "extra_cols": ["capacity", "price_per_gb", "type", "cache", "form_factor", "interface", "price"],
+    
+}
+
     }
 
     conn = None
