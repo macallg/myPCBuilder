@@ -1,63 +1,78 @@
+body {
+  background-color: #080710;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
 
-    h1 {
-    border: 3px solid black;
-    padding: 10px 20px;
-    text-align: center;
-    width: fit-content;
-    margin: 30px auto 10px auto;  
-    border-radius: 8px;
-    font-family: Arial, sans-serif;
+header h3 {
+  font-size: 2.5rem;
+  text-align: center;
+  margin-bottom: 25px;
+  font-weight: bold;
+  color: #d9d9d9; 
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.15); 
+}
+
+.buttons {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: 15px;
+  padding: 40px 30px;
+  width: 90%;
+  max-width: 600px;
+  text-align: center;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);   
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.builds,
+.account {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin-top: 25px;
+}
+
+.builds img,
+.account img {
+  width: clamp(120px, 25vw, 180px);
+  height: auto;
+  border-radius: 10px;
+  border: 2px solid #333;
+  cursor: pointer;
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+.builds img:hover,
+.account img:hover {
+  transform: scale(1.05);
+  opacity: 0.85;
+}
+
+p {
+  font-size: 1.1rem;
+  margin-bottom: 15px;
+}
+
+@media (max-width: 600px) {
+  header h1 {
     font-size: 2rem;
-    }
-    body {
-      display: flex;
-      flex-direction: column;  
-      align-items: center;     
-      margin: 0;
-      background-color: #ffffff;
-      font-family: Arial, sans-serif;
-      min-height: 100vh;     
-    }
-    .buttons {
-      display: flex;
-      flex-direction: row;     
-      justify-content: center; 
-      align-items: center;     
-      gap: 40px;               
-      margin-top: 50px;        
-    }
+  }
 
-    .buttons img {
-      width: 300px;            
-      height: auto;
-      border-radius: 15px;
-      border: 4px solid #333;
-      cursor: pointer;
-      transition: transform 0.3s, opacity 0.3s;
-    }
+  .buttons {
+    padding: 25px 20px;
+    width: 95%;
+  }
 
-    .buttons img:hover {
-      transform: scale(1.1);
-      opacity: 0.85;
-    }
-    .account {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 40px;
-      margin-top: 60px;
-    }
-
-    .account img {
-      width: 200px;
-      height: auto;
-      border-radius: 12px;
-      border: 3px solid #333;
-      cursor: pointer;
-      transition: transform 0.3s, opacity 0.3s;
-    }
-
-    .account img:hover {
-      transform: scale(1.1);
-      opacity: 0.85;
-    }
+  .builds img,
+  .account img {
+    width: 70%;
+    max-width: 200px;
+  }
+}

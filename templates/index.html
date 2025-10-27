@@ -3,18 +3,21 @@
 <!--the head also connects the css file-->
 {% block head %}
   <title>MyPcBuilder</title> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+
 
 {% endblock %}
 <!--The body part to display the title and the three linked buttons-->
 {% block body %}
   <!--title-->
   <header>
-    <h1>MyPcBuilder</h1>
+    <h3>MyPcBuilder</h3>
   </header>
 
 <!--All three buttons linking to different web pages-->
   <div class="buttons">
+    <div class="builds">
     <!--a button linking to parts page-->
       <a href="{{ url_for('parts') }}">
         <img src="{{ url_for('static', filename='images/Parts.jpg') }}" alt="Parts">
@@ -27,9 +30,8 @@
       <a href="{{ url_for('feed') }}">
         <img src="{{ url_for('static', filename='images/Feed.jpg') }}" alt="Feed">
       </a>
-  </div>
-
-  <div class="account">
+      </div>
+      <div class="account">
     {% if current_user %}
       <p>Welcome, {{ current_user }}!</p>
       <a href="{{ url_for('logout') }}" class="buttons">Logout</a>
@@ -41,5 +43,8 @@
         <img src="{{ url_for('static', filename='images/Sign-up.jpg') }}" alt="Register">
       </a>
     {% endif %}
+    </div>
   </div>
+  
+
 {% endblock %}
