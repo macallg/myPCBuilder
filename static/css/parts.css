@@ -233,6 +233,12 @@ button.saved {
   }
 }
 
+.top-nav {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
 .home-button {
     text-decoration: none;
     background-color: #ffffff;
