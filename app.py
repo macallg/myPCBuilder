@@ -180,7 +180,7 @@ def search():
     cursor = None
     try:
         conn = get_db_connection_search()
-        cursor = conn.cursor(dictionary=True)
+        cursor = conn.cursor()
         all_results = []
 
         #Which tables to search
