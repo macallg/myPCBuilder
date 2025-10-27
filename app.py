@@ -134,7 +134,7 @@ def search():
     if len(q) > 200:
         return jsonify([]), 400
 
-    
+    #Table configurations
     table_configs = {
         "gpus": {"name_col": "name", "extra_cols": ["memory", "core_clock"]},
         "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
@@ -146,16 +146,18 @@ def search():
         "case_fans": {"name_col": "name", "extra_cols": ["rpm", "size"]},
         "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "rpm"]},
     }
+
     conn = None
+    cursor = None
     try:
         conn = get_db_connection_search()
-        cursor = conn.cursor()
+        cursor = conn.cursor(dictionary=True)
         all_results = []
 
-       
-        search_tables = [category] if category != "all" else table_configs.keys()
+        #Which tables to search
+        search_tables = [category] if category != "all" else list(table_configs.keys())
 
-        
+        #Break query into individual search terms
         terms = q.replace("  ", " ").split()
 
         for table in search_tables:
@@ -169,30 +171,31 @@ def search():
             if extra_cols:
                 extra_cols = ", " + extra_cols
 
-            
+            #Multi-term AND search (ignores spaces)
             conditions = " AND ".join(
                 [f"REPLACE(LOWER({name_col}), ' ', '') LIKE %s" for _ in terms]
             )
 
             sql = f"""
-            SELECT id, {name_col} AS name, price{extra_cols}, '{table}' AS category
-            FROM {table}
-            WHERE {conditions}
-            LIMIT 15
+                SELECT id, {name_col} AS name, price{extra_cols}, '{table}' AS category
+                FROM {table}
+                WHERE {conditions}
+                LIMIT 15
             """
 
             like_terms = [f"%{term.replace(' ', '')}%" for term in terms]
+
             cursor.execute(sql, like_terms)
             rows = cursor.fetchall()
 
-          
-            for row in rows:
-                for col in config["extra_cols"]:
-                    row.setdefault(col, None)
+            if not rows:
+                print(f"[DEBUG] No matches found in table: {table}")
+            else:
+                print(f"[DEBUG] Found {len(rows)} matches in {table}")
 
             all_results.extend(rows)
 
-        print(f"[DEBUG] Found {len(all_results)} total results for '{q}'")
+        print(f"[DEBUG] ✅ Total results across all tables: {len(all_results)}")
 
     except Exception as e:
         print(f"[ERROR] Database error during search: {e}")
@@ -205,6 +208,7 @@ def search():
             conn.close()
 
     return jsonify(all_results)
+
 
 @app.route('/feed')
 def feed():
