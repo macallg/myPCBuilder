@@ -1,6 +1,5 @@
 from flask import Flask, render_template, redirect, request, session, flash, get_flashed_messages, url_for, jsonify
 from flask_bcrypt import Bcrypt
-from mysql.connector import Error
 import pymysql
 import os
 
