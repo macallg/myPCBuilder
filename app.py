@@ -136,16 +136,41 @@ def search():
 
     #Table configurations
     table_configs = {
-    "gpus": {"name_col": "name", "extra_cols": ["memory", "core_clock", "price"]},
-    "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock", "price"]},
-    "motherboards": {"name_col": "name", "extra_cols": ["socket", "chipset", "price"]},
-    "memory": {"name_col": "name", "extra_cols": ["capacity", "speed", "price"]},
-    "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "price"]},
-    "cases": {"name_col": "name", "extra_cols": ["type", "price"]},
-    "cpucoolers": {"name_col": "name", "extra_cols": ["fan_rpm", "price"]},
-    "case_fans": {"name_col": "name", "extra_cols": ["rpm", "size", "price"]},
-    "internalharddrives": {"name_col": "name",
-        "extra_cols": ["capacity", "price_per_gb", "type", "cache", "form_factor", "interface", "price"],
+        "case_fans": {
+            "name_col": "name",
+            "extra_cols": ["price", "rpm"]
+        },
+        "cases": {
+            "name_col": "name",
+            "extra_cols": ["price", "type"]
+        },
+        "cpucoolers": {
+            "name_col": "name",
+            "extra_cols": ["price", "rpm_min", "rpm_max"]
+        },
+        "cpus": {
+            "name_col": "name",
+            "extra_cols": ["price", "core_count", "core_clock"]
+        },
+        "gpus": {
+            "name_col": "name",
+            "extra_cols": ["price", "memory"]
+        },
+        "internalharddrives": {
+            "name_col": "name",
+            "extra_cols": ["price", "capacity", "type"]
+        },
+        "memory": {
+            "name_col": "name",
+            "extra_cols": ["price", "speed_type", "speed_value"]
+        },
+        "motherboards": {
+            "name_col": "name",
+            "extra_cols": ["price", "form_factor", "max_memory"]
+        },
+        "powersupplies": {
+            "name_col": "name",
+            "extra_cols": ["price", "wattage", "modular"]
     
 }
 
