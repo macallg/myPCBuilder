@@ -29,7 +29,7 @@ async function performSearch() {
   try {
     const res = await fetch(`/search?q=${encodeURIComponent(query)}&category=${encodeURIComponent(category)}`);
     if (!res.ok) throw new Error("Search request failed");
-    let data = await res.json();
+    const data = await res.json();
 
     spinner.style.display = "none";
     tbody.innerHTML = "";
@@ -40,25 +40,10 @@ async function performSearch() {
       return;
     }
 
-    // 🔥 Fix for tuple/numeric-key responses
-    data = data.map(row => {
-      if (Array.isArray(row)) return row; // if already array, skip
-      const firstKey = Object.keys(row)[0];
-      if (!isNaN(firstKey)) {
-        console.warn("[WARN] Detected numeric keys in data; converting to fallback fields.");
-        const fields = ["id", "name", "price", "extra1", "extra2", "category"];
-        const converted = {};
-        fields.forEach((f, i) => (converted[f] = row[i]));
-        return converted;
-      }
-      return row;
-    });
-
     noResults.style.display = "none";
     table.style.display = "table";
     table.classList.add("show");
 
-    // ✅ Dynamically create table headers
     const keys = Object.keys(data[0]);
     headerRow.innerHTML = "";
     keys.forEach(key => {
@@ -68,21 +53,19 @@ async function performSearch() {
     });
     headerRow.innerHTML += `<th>Category</th><th></th>`;
 
-    // ✅ Populate table rows
     data.forEach(item => {
       const row = document.createElement("tr");
       let html = "";
       keys.forEach(key => {
         if (key !== "id" && key !== "category") {
           let value = item[key] ?? "—";
-          if (key === "price") {
-            const num = parseFloat(value);
-            if (!isNaN(num)) value = `$${num.toFixed(2)}`;
+          if (key === "price" && !isNaN(value)) {
+            value = `$${parseFloat(value).toFixed(2)}`;
           }
           html += `<td>${value}</td>`;
         }
       });
-      html += `<td>${item.category || "—"}</td>`;
+      html += `<td>${item.category}</td>`;
       html += `<td><button class="save-btn" data-id="${item.id}" data-name="${item.name}" data-category="${item.category}" data-price="${item.price || 0}">Save to Build</button></td>`;
       row.innerHTML = html;
       tbody.appendChild(row);
