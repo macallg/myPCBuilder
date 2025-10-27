@@ -104,6 +104,10 @@ def logout():
     session.pop('username', None)
     return redirect("/")
 
+@app.route("/parts")
+def parts():
+    return render_template("/parts.html")
+
 @app.route("/search", methods=["GET"])
 def search():
     """
@@ -138,7 +142,6 @@ def search():
 
     try:
         conn = get_db_connection_credential()
-        cursor = conn.cursor(dictionary=True)
         all_results = []
 
        
