@@ -118,12 +118,10 @@ def parts():
 @app.route("/search", methods=["GET"])
 def search():
     """
-    Enhanced, clean, and consistent search:
-    - Works across all tables (including case_fans)
+    Enhanced search:
     - Ignores case and spaces
-    - Handles multi-word partial matches
-    - Returns uniform JSON structure
-    - No dictionary=True
+    - Supports multi-word partial matching
+    - Returns combined results across tables
     """
     q = request.args.get("q", "").strip().lower()
     category = request.args.get("category", "all")
@@ -136,28 +134,28 @@ def search():
     if len(q) > 200:
         return jsonify([]), 400
 
-    #Match your schema exactly
+    
     table_configs = {
-        "case_fans": {"name_col": "name", "extra_cols": ["rpm"]},
-        "cases": {"name_col": "name", "extra_cols": ["type"]},
-        "cpucoolers": {"name_col": "name", "extra_cols": ["rpm_min", "rpm_max"]},
+        "gpus": {"name_col": "name", "extra_cols": ["memory", "core_clock"]},
         "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
-        "gpus": {"name_col": "name", "extra_cols": ["memory"]},
-        "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "type"]},
-        "memory": {"name_col": "name", "extra_cols": ["speed_type", "speed_value"]},
-        "motherboards": {"name_col": "name", "extra_cols": ["form_factor", "max_memory"]},
-        "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "modular"]},
+        "motherboards": {"name_col": "name", "extra_cols": ["socket", "chipset"]},
+        "memory": {"name_col": "name", "extra_cols": ["capacity", "speed"]},
+        "powersupplies": {"name_col": "name", "extra_cols": ["wattage"]},
+        "cases": {"name_col": "name", "extra_cols": ["type"]},
+        "cpucoolers": {"name_col": "name", "extra_cols": ["fan_rpm"]},
+        "case_fans": {"name_col": "name", "extra_cols": ["rpm", "size"]},
+        "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "rpm"]},
     }
-
     conn = None
-    cursor = None
-    all_results = []
     try:
         conn = get_db_connection_search()
         cursor = conn.cursor()
+        all_results = []
 
-        #Determine tables to search
-        search_tables = [category] if category != "all" else list(table_configs.keys())
+       
+        search_tables = [category] if category != "all" else table_configs.keys()
+
+        
         terms = q.replace("  ", " ").split()
 
         for table in search_tables:
@@ -171,35 +169,30 @@ def search():
             if extra_cols:
                 extra_cols = ", " + extra_cols
 
-            #Looser search — matches any term instead of requiring all
-            conditions = " OR ".join(
+            
+            conditions = " AND ".join(
                 [f"REPLACE(LOWER({name_col}), ' ', '') LIKE %s" for _ in terms]
             )
 
             sql = f"""
-                SELECT id, {name_col} AS name, price{extra_cols}, '{table}' AS category
-                FROM {table}
-                WHERE {conditions}
-                LIMIT 15
+            SELECT id, {name_col} AS name, price{extra_cols}, '{table}' AS category
+            FROM {table}
+            WHERE {conditions}
+            LIMIT 15
             """
 
             like_terms = [f"%{term.replace(' ', '')}%" for term in terms]
-
             cursor.execute(sql, like_terms)
             rows = cursor.fetchall()
 
-            if rows:
-                print(f"[DEBUG] Found {len(rows)} matches in {table}")
+          
+            for row in rows:
+                for col in config["extra_cols"]:
+                    row.setdefault(col, None)
 
-                col_names = [desc[0] for desc in cursor.description]
-                for row in rows:
-                    record = dict(zip(col_names, row))
-                    clean_record = {key.split(".")[-1]: record[key] for key in record}
-                    all_results.append(clean_record)
-            else:
-                print(f"[DEBUG] No matches in {table}")
+            all_results.extend(rows)
 
-        print(f"[DEBUG]  Total combined results: {len(all_results)}")
+        print(f"[DEBUG] Found {len(all_results)} total results for '{q}'")
 
     except Exception as e:
         print(f"[ERROR] Database error during search: {e}")
@@ -211,30 +204,7 @@ def search():
         if conn:
             conn.close()
 
-    #Normalize output keys for consistent display
-    normalized = []
-    for r in all_results:
-        normalized.append({
-            "name": r.get("name", ""),
-            "price": f"${r['price']:.2f}" if isinstance(r.get("price"), (float, int)) else r.get("price", ""),
-            "rpm": r.get("rpm", ""),
-            "rpm_min": r.get("rpm_min", ""),
-            "rpm_max": r.get("rpm_max", ""),
-            "core_count": r.get("core_count", ""),
-            "core_clock": r.get("core_clock", ""),
-            "memory": r.get("memory", ""),
-            "capacity": r.get("capacity", ""),
-            "type": r.get("type", ""),
-            "speed_type": r.get("speed_type", ""),
-            "speed_value": r.get("speed_value", ""),
-            "form_factor": r.get("form_factor", ""),
-            "max_memory": r.get("max_memory", ""),
-            "wattage": r.get("wattage", ""),
-            "modular": r.get("modular", ""),
-            "category": r.get("category", "")
-        })
-
-    return jsonify(normalized)
+    return jsonify(all_results)
 
 
 @app.route('/feed')
