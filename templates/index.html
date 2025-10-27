@@ -34,8 +34,9 @@
       <div class="account">
     {% if current_user %}
       <p>Welcome, {{ current_user }}!</p>
-      <a href="{{ url_for('logout') }}" class="buttons">Logout</a>
-    {% else %}
+      <a href="{{ url_for('logout') }}">
+        <img src="{{ url_for('static', filename='images/Logout.jpg') }}" alt="Logout">
+        </a>    {% else %}
     <a href="{{ url_for('login') }}">
         <img src="{{ url_for('static', filename='images/Sign-in.jpg') }}" alt="log-in">
       </a>
