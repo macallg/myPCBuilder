@@ -137,16 +137,17 @@ def search():
 
     # Updated table configs — matches your schema exactly
     table_configs = {
-        "gpus": {"name_col": "name", "extra_cols": ["memory"]},
-        "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
-        "motherboards": {"name_col": "name", "extra_cols": ["form_factor", "max_memory"]},
-        "memory": {"name_col": "name", "extra_cols": ["speed_type", "speed_value"]},
-        "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "modular"]},
-        "cases": {"name_col": "name", "extra_cols": ["type"]},
-        "cpucoolers": {"name_col": "name", "extra_cols": ["rpm_min", "rpm_max"]},
-        "case_fans": {"name_col": "name", "extra_cols": ["rpm"]},
-        "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "type"]},
-    }
+    "gpus": {"name_col": "name", "extra_cols": ["memory"]},
+    "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
+    "motherboards": {"name_col": "name", "extra_cols": ["form_factor", "max_memory"]},
+    "memory": {"name_col": "name", "extra_cols": ["speed_type", "speed_value"]},
+    "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "modular"]},
+    "cases": {"name_col": "name", "extra_cols": ["type"]},
+    "cpucoolers": {"name_col": "name", "extra_cols": ["rpm_min", "rpm_max"]},
+    "case_fans": {"name_col": "name", "extra_cols": ["rpm"]},
+    "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "type"]},
+}
+
 
     conn = None
     cursor = None
