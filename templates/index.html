@@ -3,6 +3,7 @@
 <!--the head also connects the css file-->
 {% block head %}
   <title>MyPcBuilder</title> 
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 
 {% endblock %}
 <!--The body part to display the title and the three linked buttons-->
