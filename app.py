@@ -10,8 +10,17 @@ app.secret_key = os.getenv('SECRET_KEY')
 def get_db_connection_credential():
     return pymysql.connect(
         host=os.getenv('db_host'),
-        user_manager=os.getenv('db_user_manager'),
+        user=os.getenv('db_user_manager'),
         db_search=os.getenv('db_search'),
+        password=os.getenv('db_password'),
+        database=os.getenv('db_name'),
+        cursorclass=pymysql.cursors.DictCursor
+    )
+
+def get_db_connection_search():
+    return pymysql.connect(
+        host=os.getenv('db_host'),
+        user=os.getenv('db_search'),
         password=os.getenv('db_password'),
         database=os.getenv('db_name'),
         cursorclass=pymysql.cursors.DictCursor
@@ -142,7 +151,7 @@ def search():
     }
 
     try:
-        conn = get_db_connection_credential()
+        conn = get_db_connection_search()
         all_results = []
 
        
