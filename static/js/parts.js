@@ -43,6 +43,7 @@ async function performSearch() {
 
     noResults.style.display = "none";
     table.style.display = "table";
+    table.classList.add("show");
 
     
     const keys = Object.keys(data[0]);
