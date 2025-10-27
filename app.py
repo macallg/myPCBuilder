@@ -118,14 +118,13 @@ def parts():
 @app.route("/search", methods=["GET"])
 def search():
     """
-    Enhanced search (stable & debug version):
+    Enhanced search (stable and clean)
     - Works across all tables
     - Ignores case and spaces
-    - Supports multi-word search
-    - Prints useful debug info
+    - Converts tuples to dicts safely
     """
     q = request.args.get("q", "").strip().lower()
-    category = request.args.get("category", "all").strip().lower()  # make lowercase
+    category = request.args.get("category", "all").strip().lower()
 
     print(f"[DEBUG] Search query: '{q}', Category: '{category}'")
 
@@ -135,7 +134,7 @@ def search():
     if len(q) > 200:
         return jsonify([]), 400
 
-    # Matches your actual database structure exactly
+    # Matches your actual DB schema
     table_configs = {
         "gpus": {"name_col": "name", "extra_cols": ["memory"]},
         "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
@@ -148,18 +147,13 @@ def search():
         "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "type"]},
     }
 
-    conn = None
-    cursor = None
     all_results = []
 
     try:
         conn = get_db_connection_search()
         cursor = conn.cursor()
 
-        # Search in one or all tables
         search_tables = [category] if category != "all" else list(table_configs.keys())
-
-        # Split search terms (e.g. "rtx 4090" -> ["rtx", "4090"])
         terms = q.replace("  ", " ").split()
 
         for table in search_tables:
@@ -173,7 +167,7 @@ def search():
             if extra_cols:
                 extra_cols = ", " + extra_cols
 
-            # Looser OR search (matches any term)
+            # Looser OR-based search
             conditions = " OR ".join(
                 [f"LOWER({name_col}) LIKE %s" for _ in terms]
             )
@@ -190,23 +184,24 @@ def search():
 
             cursor.execute(sql, like_terms)
             rows = cursor.fetchall()
-            print(f"[DEBUG] Raw rows for {table}: {rows}")
-
             if not rows:
                 continue
 
-            col_names = [desc[0] for desc in cursor.description]
-            print(f"[DEBUG] Column names for {table}: {col_names}")
+            col_names = [desc[0] for desc in cursor.description or []]
+            if not col_names:
+                print(f"[WARN] No column metadata for table {table}, skipping.")
+                continue
 
-            # Convert tuples to dictionaries cleanly
+            print(f"[DEBUG] {len(rows)} rows found in {table}, columns: {col_names}")
+
             for row in rows:
-                try:
-                    record = {col_names[i]: row[i] for i in range(len(col_names))}
-                    all_results.append(record)
-                except Exception as e:
-                    print(f"[ERROR] Row mapping failed for {table}: {e}")
+                if len(row) != len(col_names):
+                    print(f"[WARN] Skipping malformed row in {table}: {row}")
+                    continue
+                record = dict(zip(col_names, row))
+                all_results.append(record)
 
-        print(f"[DEBUG]  Total combined results: {len(all_results)}")
+        print(f"[DEBUG]  Total results: {len(all_results)}")
 
     except Exception as e:
         print(f"[ERROR] Database error during search: {e}")
@@ -218,30 +213,12 @@ def search():
         if conn:
             conn.close()
 
-    # Normalize output for consistent JSON keys
-    normalized = []
+    # Format output neatly
     for r in all_results:
-        normalized.append({
-            "name": r.get("name", ""),
-            "price": f"${r['price']:.2f}" if isinstance(r.get("price"), (float, int)) else r.get("price", ""),
-            "memory": r.get("memory", ""),
-            "core_count": r.get("core_count", ""),
-            "core_clock": r.get("core_clock", ""),
-            "rpm": r.get("rpm", ""),
-            "rpm_min": r.get("rpm_min", ""),
-            "rpm_max": r.get("rpm_max", ""),
-            "capacity": r.get("capacity", ""),
-            "type": r.get("type", ""),
-            "speed_type": r.get("speed_type", ""),
-            "speed_value": r.get("speed_value", ""),
-            "form_factor": r.get("form_factor", ""),
-            "max_memory": r.get("max_memory", ""),
-            "wattage": r.get("wattage", ""),
-            "modular": r.get("modular", ""),
-            "category": r.get("category", "")
-        })
+        if isinstance(r.get("price"), (float, int)):
+            r["price"] = f"${r['price']:.2f}"
 
-    return jsonify(normalized)
+    return jsonify(all_results)
 
 
 @app.route('/feed')
