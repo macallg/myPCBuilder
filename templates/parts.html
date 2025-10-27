@@ -1,15 +1,45 @@
 {% extends 'base.html' %}
 
 {% block head %}
-<title>Build a PC | MyPCBuilder</title>
+<title>PC Part Search | MyPCBuilder</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/parts.css') }}">
 {% endblock %}
 
 {% block body %}
+  <h1>PC Part Search</h1>
 
-<div class="top-nav">
+  <div class="top-nav">
     <a href="{{ url_for('home') }}" class="home-button">Home</a>
-</div>
-<div class="content">
-    <p style="text-align: center">Start picking parts for a build!</p>
-</div>
+  </div>
+
+  <div class="search-container">
+    <input type="text" id="searchBox" placeholder="Search for a PC part...">
+    <select id="categorySelect">
+      <option value="all">All Categories</option>
+      <option value="case_fans">Case Fans</option>
+      <option value="cases">Cases</option>
+      <option value="cpucoolers">CPU Coolers</option>
+      <option value="cpus">CPUs</option>
+      <option value="gpus">GPUs</option>
+      <option value="internalharddrives">Internal Hard Drives</option>
+      <option value="memory">Memory</option>
+      <option value="motherboards">Motherboards</option>
+      <option value="powersupplies">Power Supplies</option>
+    </select>
+  </div>
+
+  <div id="loadingSpinner">Searching...</div>
+  <p id="noResults" style="display:none;">No results found.</p>
+
+  <table id="resultsTable">
+    <thead><tr></tr></thead>
+    <tbody id="resultsBody"></tbody>
+  </table>
+
+  <div id="buildContainer">
+    <h2>Your Build</h2>
+    <ul id="buildList"></ul>
+    <p id="totalPrice">Total: $0.00</p>
+    <button id="clearBuildBtn">Clear Build</button>
+  </div>
 {% endblock %}

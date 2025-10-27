@@ -1,5 +1,6 @@
-from flask import Flask, render_template, redirect, request, session, flash, get_flashed_messages, url_for
+from flask import Flask, render_template, redirect, request, session, flash, get_flashed_messages, url_for, jsonify
 from flask_bcrypt import Bcrypt
+from mysql.connector import Error
 import pymysql
 import os
 
@@ -10,10 +11,12 @@ app.secret_key = os.getenv('SECRET_KEY')
 def get_db_connection_credential():
     return pymysql.connect(
         host=os.getenv('db_host'),
-        user=os.getenv('db_user_manager'),
+        user_manager=os.getenv('db_user_manager'),
+        db_search=os.getenv('db_search'),
         password=os.getenv('db_password'),
         database=os.getenv('db_name'),
         cursorclass=pymysql.cursors.DictCursor
+
     )
 
 #Starting page
@@ -101,9 +104,96 @@ def logout():
     session.pop('username', None)
     return redirect("/")
 
-@app.route('/parts')
-def parts():
-    return render_template('parts.html')
+@app.route("/search", methods=["GET"])
+def search():
+    """
+    Enhanced search:
+    - Ignores case and spaces
+    - Supports multi-word partial matching
+    - Returns combined results across tables
+    """
+    q = request.args.get("q", "").strip().lower()
+    category = request.args.get("category", "all")
+
+    print(f"[DEBUG] Search query: '{q}', Category: '{category}'")
+
+    if q == "":
+        return jsonify([])
+
+    if len(q) > 200:
+        return jsonify([]), 400
+
+    
+    table_configs = {
+        "gpus": {"name_col": "name", "extra_cols": ["memory", "core_clock"]},
+        "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
+        "motherboards": {"name_col": "name", "extra_cols": ["socket", "chipset"]},
+        "memory": {"name_col": "name", "extra_cols": ["capacity", "speed"]},
+        "powersupplies": {"name_col": "name", "extra_cols": ["wattage"]},
+        "cases": {"name_col": "name", "extra_cols": ["type"]},
+        "cpucoolers": {"name_col": "name", "extra_cols": ["fan_rpm"]},
+        "case_fans": {"name_col": "name", "extra_cols": ["rpm", "size"]},
+        "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "rpm"]},
+    }
+
+    try:
+        conn = get_db_connection_credential()
+        cursor = conn.cursor(dictionary=True)
+        all_results = []
+
+       
+        search_tables = [category] if category != "all" else table_configs.keys()
+
+        
+        terms = q.replace("  ", " ").split()
+
+        for table in search_tables:
+            if table not in table_configs:
+                print(f"[WARN] Skipping unknown table: {table}")
+                continue
+
+            config = table_configs[table]
+            name_col = config["name_col"]
+            extra_cols = ", ".join(config["extra_cols"])
+            if extra_cols:
+                extra_cols = ", " + extra_cols
+
+            
+            conditions = " AND ".join(
+                [f"REPLACE(LOWER({name_col}), ' ', '') LIKE %s" for _ in terms]
+            )
+
+            sql = f"""
+            SELECT id, {name_col} AS name, price{extra_cols}, '{table}' AS category
+            FROM {table}
+            WHERE {conditions}
+            LIMIT 15
+            """
+
+            like_terms = [f"%{term.replace(' ', '')}%" for term in terms]
+            cursor.execute(sql, like_terms)
+            rows = cursor.fetchall()
+
+          
+            for row in rows:
+                for col in config["extra_cols"]:
+                    row.setdefault(col, None)
+
+            all_results.extend(rows)
+
+        print(f"[DEBUG] Found {len(all_results)} total results for '{q}'")
+
+    except Error as e:
+        print(f"[ERROR] Database error during search: {e}")
+        return jsonify([]), 500
+
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    return jsonify(all_results)
 
 @app.route('/feed')
 def feed():
