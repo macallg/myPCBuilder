@@ -118,10 +118,11 @@ def parts():
 @app.route("/search", methods=["GET"])
 def search():
     """
-    Enhanced search:
+    Enhanced search (fixed):
+    - Works across all 9 tables
     - Ignores case and spaces
-    - Supports multi-word partial matching
-    - Returns combined results across tables
+    - Supports multi-word matching
+    - Keeps original structure for stability
     """
     q = request.args.get("q", "").strip().lower()
     category = request.args.get("category", "all")
@@ -134,28 +135,31 @@ def search():
     if len(q) > 200:
         return jsonify([]), 400
 
-    
+    # Updated table configs — matches your schema exactly
     table_configs = {
-        "gpus": {"name_col": "name", "extra_cols": ["memory", "core_clock"]},
+        "gpus": {"name_col": "name", "extra_cols": ["memory"]},
         "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
-        "motherboards": {"name_col": "name", "extra_cols": ["socket", "chipset"]},
-        "memory": {"name_col": "name", "extra_cols": ["capacity", "speed"]},
-        "powersupplies": {"name_col": "name", "extra_cols": ["wattage"]},
+        "motherboards": {"name_col": "name", "extra_cols": ["form_factor", "max_memory"]},
+        "memory": {"name_col": "name", "extra_cols": ["speed_type", "speed_value"]},
+        "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "modular"]},
         "cases": {"name_col": "name", "extra_cols": ["type"]},
-        "cpucoolers": {"name_col": "name", "extra_cols": ["fan_rpm"]},
-        "case_fans": {"name_col": "name", "extra_cols": ["rpm", "size"]},
-        "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "rpm"]},
+        "cpucoolers": {"name_col": "name", "extra_cols": ["rpm_min", "rpm_max"]},
+        "case_fans": {"name_col": "name", "extra_cols": ["rpm"]},
+        "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "type"]},
     }
+
     conn = None
+    cursor = None
+    all_results = []
+
     try:
         conn = get_db_connection_search()
         cursor = conn.cursor()
-        all_results = []
 
-       
-        search_tables = [category] if category != "all" else table_configs.keys()
+        # Search in one or all tables
+        search_tables = [category] if category != "all" else list(table_configs.keys())
 
-        
+        # Split multi-word search queries
         terms = q.replace("  ", " ").split()
 
         for table in search_tables:
@@ -169,28 +173,28 @@ def search():
             if extra_cols:
                 extra_cols = ", " + extra_cols
 
-            
-            conditions = " AND ".join(
+            # Loosen the condition (OR instead of AND)
+            # This lets partial matches like "fan" or "Thermal" work across multiple tables.
+            conditions = " OR ".join(
                 [f"REPLACE(LOWER({name_col}), ' ', '') LIKE %s" for _ in terms]
             )
 
             sql = f"""
-            SELECT id, {name_col} AS name, price{extra_cols}, '{table}' AS category
-            FROM {table}
-            WHERE {conditions}
-            LIMIT 15
+                SELECT id, {name_col} AS name, price{extra_cols}, '{table}' AS category
+                FROM {table}
+                WHERE {conditions}
+                LIMIT 15
             """
 
             like_terms = [f"%{term.replace(' ', '')}%" for term in terms]
             cursor.execute(sql, like_terms)
             rows = cursor.fetchall()
 
-          
+            # Convert tuple results to clean dicts
+            col_names = [desc[0] for desc in cursor.description]
             for row in rows:
-                for col in config["extra_cols"]:
-                    row.setdefault(col, None)
-
-            all_results.extend(rows)
+                record = dict(zip(col_names, row))
+                all_results.append(record)
 
         print(f"[DEBUG] Found {len(all_results)} total results for '{q}'")
 
@@ -204,7 +208,33 @@ def search():
         if conn:
             conn.close()
 
-    return jsonify(all_results)
+    #Normalize for frontend
+    # Ensures missing fields won't break display
+    normalized = []
+    for r in all_results:
+        normalized.append({
+            "name": r.get("name", ""),
+            "price": f"${r['price']:.2f}" if isinstance(r.get("price"), (float, int)) else r.get("price", ""),
+            "category": r.get("category", ""),
+            # Optional fields filled with blanks if not applicable
+            "rpm": r.get("rpm", ""),
+            "rpm_min": r.get("rpm_min", ""),
+            "rpm_max": r.get("rpm_max", ""),
+            "core_count": r.get("core_count", ""),
+            "core_clock": r.get("core_clock", ""),
+            "memory": r.get("memory", ""),
+            "capacity": r.get("capacity", ""),
+            "type": r.get("type", ""),
+            "speed_type": r.get("speed_type", ""),
+            "speed_value": r.get("speed_value", ""),
+            "form_factor": r.get("form_factor", ""),
+            "max_memory": r.get("max_memory", ""),
+            "wattage": r.get("wattage", ""),
+            "modular": r.get("modular", ""),
+        })
+
+    return jsonify(normalized)
+
 
 
 @app.route('/feed')
