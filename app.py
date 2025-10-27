@@ -115,6 +115,8 @@ def search():
     - Supports multi-word partial matching
     - Returns combined results across tables
     """
+    conn = None
+    cursor = None
     q = request.args.get("q", "").strip().lower()
     category = request.args.get("category", "all")
 
@@ -141,7 +143,6 @@ def search():
 
     try:
         conn = get_db_connection_credential()
-        cursor = conn.cursor(dictionary=True)
         all_results = []
 
        
