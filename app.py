@@ -118,14 +118,14 @@ def parts():
 @app.route("/search", methods=["GET"])
 def search():
     """
-    Enhanced search (fixed):
-    - Works across all 9 tables
+    Enhanced search (stable & debug version):
+    - Works across all tables
     - Ignores case and spaces
-    - Supports multi-word matching
-    - Keeps original structure for stability
+    - Supports multi-word search
+    - Prints useful debug info
     """
     q = request.args.get("q", "").strip().lower()
-    category = request.args.get("category", "all").strip().lower()
+    category = request.args.get("category", "all").strip().lower()  # make lowercase
 
     print(f"[DEBUG] Search query: '{q}', Category: '{category}'")
 
@@ -135,19 +135,18 @@ def search():
     if len(q) > 200:
         return jsonify([]), 400
 
-    # Updated table configs — matches your schema exactly
+    # Matches your actual database structure exactly
     table_configs = {
-    "gpus": {"name_col": "name", "extra_cols": ["memory"]},
-    "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
-    "motherboards": {"name_col": "name", "extra_cols": ["form_factor", "max_memory"]},
-    "memory": {"name_col": "name", "extra_cols": ["speed_type", "speed_value"]},
-    "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "modular"]},
-    "cases": {"name_col": "name", "extra_cols": ["type"]},
-    "cpucoolers": {"name_col": "name", "extra_cols": ["rpm_min", "rpm_max"]},
-    "case_fans": {"name_col": "name", "extra_cols": ["rpm"]},
-    "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "type"]},
-}
-
+        "gpus": {"name_col": "name", "extra_cols": ["memory"]},
+        "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
+        "motherboards": {"name_col": "name", "extra_cols": ["form_factor", "max_memory"]},
+        "memory": {"name_col": "name", "extra_cols": ["speed_type", "speed_value"]},
+        "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "modular"]},
+        "cases": {"name_col": "name", "extra_cols": ["type"]},
+        "cpucoolers": {"name_col": "name", "extra_cols": ["rpm_min", "rpm_max"]},
+        "case_fans": {"name_col": "name", "extra_cols": ["rpm"]},
+        "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "type"]},
+    }
 
     conn = None
     cursor = None
@@ -160,7 +159,7 @@ def search():
         # Search in one or all tables
         search_tables = [category] if category != "all" else list(table_configs.keys())
 
-        # Split multi-word search queries
+        # Split search terms (e.g. "rtx 4090" -> ["rtx", "4090"])
         terms = q.replace("  ", " ").split()
 
         for table in search_tables:
@@ -174,10 +173,9 @@ def search():
             if extra_cols:
                 extra_cols = ", " + extra_cols
 
-            # Loosen the condition (OR instead of AND)
-            # This lets partial matches like "fan" or "Thermal" work across multiple tables.
+            # Looser OR search (matches any term)
             conditions = " OR ".join(
-                [f"REPLACE(LOWER({name_col}), ' ', '') LIKE %s" for _ in terms]
+                [f"LOWER({name_col}) LIKE %s" for _ in terms]
             )
 
             sql = f"""
@@ -187,17 +185,28 @@ def search():
                 LIMIT 15
             """
 
-            like_terms = [f"%{term.replace(' ', '')}%" for term in terms]
+            like_terms = [f"%{term}%" for term in terms]
+            print(f"[DEBUG] Running query for {table}: {sql} with {like_terms}")
+
             cursor.execute(sql, like_terms)
             rows = cursor.fetchall()
+            print(f"[DEBUG] Raw rows for {table}: {rows}")
 
-            # Convert tuple results to clean dicts
+            if not rows:
+                continue
+
             col_names = [desc[0] for desc in cursor.description]
-            for row in rows:
-                record = dict(zip(col_names, row))
-                all_results.append(record)
+            print(f"[DEBUG] Column names for {table}: {col_names}")
 
-        print(f"[DEBUG] Found {len(all_results)} total results for '{q}'")
+            # Convert tuples to dictionaries cleanly
+            for row in rows:
+                try:
+                    record = {col_names[i]: row[i] for i in range(len(col_names))}
+                    all_results.append(record)
+                except Exception as e:
+                    print(f"[ERROR] Row mapping failed for {table}: {e}")
+
+        print(f"[DEBUG]  Total combined results: {len(all_results)}")
 
     except Exception as e:
         print(f"[ERROR] Database error during search: {e}")
@@ -209,21 +218,18 @@ def search():
         if conn:
             conn.close()
 
-    #Normalize for frontend
-    # Ensures missing fields won't break display
+    # Normalize output for consistent JSON keys
     normalized = []
     for r in all_results:
         normalized.append({
             "name": r.get("name", ""),
             "price": f"${r['price']:.2f}" if isinstance(r.get("price"), (float, int)) else r.get("price", ""),
-            "category": r.get("category", ""),
-            # Optional fields filled with blanks if not applicable
+            "memory": r.get("memory", ""),
+            "core_count": r.get("core_count", ""),
+            "core_clock": r.get("core_clock", ""),
             "rpm": r.get("rpm", ""),
             "rpm_min": r.get("rpm_min", ""),
             "rpm_max": r.get("rpm_max", ""),
-            "core_count": r.get("core_count", ""),
-            "core_clock": r.get("core_clock", ""),
-            "memory": r.get("memory", ""),
             "capacity": r.get("capacity", ""),
             "type": r.get("type", ""),
             "speed_type": r.get("speed_type", ""),
@@ -232,10 +238,10 @@ def search():
             "max_memory": r.get("max_memory", ""),
             "wattage": r.get("wattage", ""),
             "modular": r.get("modular", ""),
+            "category": r.get("category", "")
         })
 
     return jsonify(normalized)
-
 
 
 @app.route('/feed')
