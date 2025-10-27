@@ -1,10 +1,9 @@
-{% extends 'base.html' %}
-
 {% block head %}
 <title>Builds</title>
 <meta charset="UTF-8">
 <meta name="description" content="Users can choose there own builds">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -14,10 +13,17 @@
 </div>
 
 <header>
-    <style> text-align:center </style>
     <h1>My Builds</h1>
 </header>
-<div class="content">
-    <p style="text-align: center">View others builds!</p>
+<div class="left-build-buttons">
+    <a href="{{ url_for('my_build') }}">
+    <button id="001">Build 1</button>
+    </a>
+    <a href="{{ url_for('my_build') }}">
+        <button id="002">Build 2</button>
+    </a>
+    <a href="{{ url_for('my_build') }}">
+        <button id="003">Build 3</button>
+    </a>
 </div>
 {% endblock %}
