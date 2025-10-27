@@ -134,46 +134,17 @@ def search():
     if len(q) > 200:
         return jsonify([]), 400
 
-    #Table configurations
+    # Table configurations (matching your schema)
     table_configs = {
-        "case_fans": {
-            "name_col": "name",
-            "extra_cols": ["price", "rpm"]
-        },
-        "cases": {
-            "name_col": "name",
-            "extra_cols": ["price", "type"]
-        },
-        "cpucoolers": {
-            "name_col": "name",
-            "extra_cols": ["price", "rpm_min", "rpm_max"]
-        },
-        "cpus": {
-            "name_col": "name",
-            "extra_cols": ["price", "core_count", "core_clock"]
-        },
-        "gpus": {
-            "name_col": "name",
-            "extra_cols": ["price", "memory"]
-        },
-        "internalharddrives": {
-            "name_col": "name",
-            "extra_cols": ["price", "capacity", "type"]
-        },
-        "memory": {
-            "name_col": "name",
-            "extra_cols": ["price", "speed_type", "speed_value"]
-        },
-        "motherboards": {
-            "name_col": "name",
-            "extra_cols": ["price", "form_factor", "max_memory"]
-        },
-        "powersupplies": {
-            "name_col": "name",
-            "extra_cols": ["price", "wattage", "modular"]
-    
-}
-
+        "case_fans": {"name_col": "name", "extra_cols": ["rpm"]},
+        "cases": {"name_col": "name", "extra_cols": ["type"]},
+        "cpucoolers": {"name_col": "name", "extra_cols": ["rpm_min", "rpm_max"]},
+        "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
+        "gpus": {"name_col": "name", "extra_cols": ["memory"]},
+        "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "type"]},
+        "memory": {"name_col": "name", "extra_cols": ["speed_type", "speed_value"]},
+        "motherboards": {"name_col": "name", "extra_cols": ["form_factor", "max_memory"]},
+        "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "modular"]},
     }
 
     conn = None
@@ -183,10 +154,7 @@ def search():
         cursor = conn.cursor()
         all_results = []
 
-        #Which tables to search
         search_tables = [category] if category != "all" else list(table_configs.keys())
-
-        #Break query into individual search terms
         terms = q.replace("  ", " ").split()
 
         for table in search_tables:
@@ -200,7 +168,6 @@ def search():
             if extra_cols:
                 extra_cols = ", " + extra_cols
 
-            #Multi-term AND search (ignores spaces)
             conditions = " AND ".join(
                 [f"REPLACE(LOWER({name_col}), ' ', '') LIKE %s" for _ in terms]
             )
@@ -214,17 +181,33 @@ def search():
 
             like_terms = [f"%{term.replace(' ', '')}%" for term in terms]
 
-            cursor.execute(sql, like_terms)
-            rows = cursor.fetchall()
+            try:
+                cursor.execute(sql, like_terms)
+                rows = cursor.fetchall()
 
-            if not rows:
-                print(f"[DEBUG] No matches found in table: {table}")
-            else:
-                print(f"[DEBUG] Found {len(rows)} matches in {table}")
+                if rows:
+                    print(f"[DEBUG] Found {len(rows)} matches in {table}")
 
-            all_results.extend(rows)
+                    # Map tuple results to readable JSON
+                    col_names = [desc[0] for desc in cursor.description]
+                    for row in rows:
+                        record = dict(zip(col_names, row))
 
-        print(f"[DEBUG] ✅ Total results across all tables: {len(all_results)}")
+                        # Keep only unique column keys (avoid table prefixes)
+                        clean_record = {}
+                        for key in record:
+                            clean_key = key.split(".")[-1]
+                            clean_record[clean_key] = record[key]
+
+                        all_results.append(clean_record)
+
+                else:
+                    print(f"[DEBUG] No matches in {table}")
+
+            except Exception as inner_e:
+                print(f"[ERROR] Failed query for {table}: {inner_e}")
+
+        print(f"[DEBUG]  Total combined results: {len(all_results)}")
 
     except Exception as e:
         print(f"[ERROR] Database error during search: {e}")
@@ -237,7 +220,6 @@ def search():
             conn.close()
 
     return jsonify(all_results)
-
 
 @app.route('/feed')
 def feed():
