@@ -11,7 +11,6 @@ def get_db_connection_credential():
     return pymysql.connect(
         host=os.getenv('db_host'),
         user=os.getenv('db_user_manager'),
-        db_search=os.getenv('db_search'),
         password=os.getenv('db_password'),
         database=os.getenv('db_name'),
         cursorclass=pymysql.cursors.DictCursor
@@ -124,8 +123,6 @@ def search():
     - Supports multi-word partial matching
     - Returns combined results across tables
     """
-    conn = None
-    cursor = None
     q = request.args.get("q", "").strip().lower()
     category = request.args.get("category", "all")
 
@@ -149,9 +146,10 @@ def search():
         "case_fans": {"name_col": "name", "extra_cols": ["rpm", "size"]},
         "internalharddrives": {"name_col": "name", "extra_cols": ["capacity", "rpm"]},
     }
-
+    conn = None
     try:
         conn = get_db_connection_search()
+        cursor = conn.cursor()
         all_results = []
 
        
