@@ -258,9 +258,55 @@ def feed():
 
 @app.route('/my_build')
 def my_build():
-    #Require that the user be signed in to view "My Builds"
     if 'username' not in session:
-        #Otherwise, redirect them to the login page and require that they log in
         flash("You must be signed in to view your builds.")
         return redirect('/login')
-    return render_template('my_build.html')
+    
+    user_name=session['username']
+    build_id = request.args.get('build_id')
+    conn = None
+    try:
+        conn=get_db_connection_credential()
+        with conn.cursor() as cursor:
+            sql_user_id = "SELECT id FROM app_users WHERE username = %s "
+            cursor.execute(sql_user_id, (user_name,))
+            user_id = cursor.fetchone()
+            if user_id:
+                user_id = user_id[0] 
+            sql_name="SELECT cf.name, c.name, cpc.name, cpu.name, gpu.name, ih.name, mem.name, mot.name, pow.name" \
+            " FROM " \
+            "builds b INNER JOIN case_fans cf ON b.case_fan_id=cf.id " \
+            "INNER JOIN cases c ON b.case_id=c.id " \
+            "INNER JOIN cpucoolers cpc ON b.cpucooler_id=cpc.id " \
+            "INNER JOIN cpus cpu ON b.cpu_id=cpu.id " \
+            "INNER JOIN gpus gpu ON b.gpu_id=gpu.id " \
+            "INNER JOIN internalharddrives ih ON b.internalharddrive_id=ih.id " \
+            "INNER JOIN memory mem ON b.memory_id=mem.id " \
+            "INNER JOIN motherboards mot ON b.motherboard_id=mot.id " \
+            "INNER JOIN powersupplies pow ON b.powersupply_id=pow.id " \
+            "WHERE b.user_id = %s AND b.build_id = %s "
+            cursor.execute(sql_name, (user_id, build_id))
+            build_names = cursor.fetchone()
+            sql_price="SELECT cf.price, c.price, cpc.price, cpu.price, gpu.price, ih.price, mem.price, mot.price, pow.price" \
+            " FROM " \
+            "builds b INNER JOIN case_fans cf ON b.case_fan_id=cf.id " \
+            "INNER JOIN cases c ON b.case_id=c.id " \
+            "INNER JOIN cpucoolers cpc ON b.cpucooler_id=cpc.id " \
+            "INNER JOIN cpus cpu ON b.cpu_id=cpu.id " \
+            "INNER JOIN gpus gpu ON b.gpu_id=gpu.id " \
+            "INNER JOIN internalharddrives ih ON b.internalharddrive_id=ih.id " \
+            "INNER JOIN memory mem ON b.memory_id=mem.id " \
+            "INNER JOIN motherboards mot ON b.motherboard_id=mot.id " \
+            "INNER JOIN powersupplies pow ON b.powersupply_id=pow.id " \
+            "WHERE b.user_id = %s AND b.build_id = %s "
+            cursor.execute(sql_price, (user_id, build_id))
+            build_prices = cursor.fetchone()
+    except Exception as e:
+        print("Login DB error:", e)
+        return render_template('login.html', error="Internal error. Try again later.")
+    finally:
+            if conn:
+                conn.close()
+
+    
+    return render_template('my_build.html',build_names=build_names, build_prices=build_prices)

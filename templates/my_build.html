@@ -10,6 +10,8 @@
 <meta name="description" content="Users can choose there own builds">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 {% endblock %}
 
 {% block body %}
@@ -37,4 +39,77 @@
         <button id="003">Build 3</button>
     </a>
 </div>
+<canvas id="lineChart" width="800" height="400"></canvas>
+<script>
+
+    // Flask data passed to JS
+    const partTypes = ["Case Fan",
+        "Case",
+        "CPU Cooler",
+        "CPU",
+        "GPU",
+        "Internal Hard Drive",
+        "Memory",
+        "Motherboard",
+        "PowerSupply",
+        "Total Price"]
+        
+    const part_name = {{ build_names | tojson }};
+    const prices = {{ build_prices | tojson }};
+    
+    const ctx = document.getElementById('lineChart');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+        labels: partTypes,
+        datasets: [{
+            label: 'Part Name)',
+            data: part_name,
+            borderColor: 'rgba(75, 192, 192, 1)',
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            fill: true,
+            tension: 0.3, // smooth curve
+            pointRadius: 5,
+            pointHoverRadius: 7
+        },
+        {
+          label: 'Price',
+          data: prices,
+          backgroundColor: 'rgba(255, 99, 132, 0.6)',
+          borderColor: 'rgba(255, 99, 132, 1)',
+          borderWidth: 1
+        }
+    ]
+        },
+        options: {
+        responsive: true,
+        plugins: {
+            legend: {
+            display: true,
+            position: 'top'
+            },
+            title: {
+            display: true,
+            text: 'Part Type vs. Price'
+            }
+        },
+        scales: {
+            y: {
+            beginAtZero: true,
+            title: {
+                display: true,
+                text: 'Price ($)'
+            }
+            },
+            x: {
+            title: {
+                display: true,
+                text: 'Part Type'
+            }
+            }
+        }
+        }
+    });
+</script>
 {% endblock %}
