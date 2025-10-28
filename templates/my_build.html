@@ -1,4 +1,10 @@
 {% block head %}
+<!--the head which
+    gives the title in the tab
+    a description
+    a viewpoint so  the site be sized right
+    a link to the css for the html
+-->
 <title>Builds</title>
 <meta charset="UTF-8">
 <meta name="description" content="Users can choose there own builds">
@@ -7,12 +13,19 @@
 {% endblock %}
 
 {% block body %}
-
+<!-- add the home button
+    and gives classes so i can edit just this button in the main css
+-->
 <div class="top-nav">
     <a href="{{ url_for('home') }}" class="home-button">Home</a>
     <h1 class="page-title">My Builds</h1>
 </div>
+<!--
+    Three buttons to pull three different builds with different data to the site 
+    are currently fixed
+    classes are for the css
 
+-->
 <div class="left-build-buttons">
     <a href="{{ url_for('my_build') }}">
     <button id="001">Build 1</button>
