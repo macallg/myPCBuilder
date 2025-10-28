@@ -1,6 +1,7 @@
+#PIP Requirements for the app to run
+#Used by render at deployment
 Flask==3.1.2
 Gunicorn==23.0.0
-#TODO
 SQLAlchemy==2.0.44
 python-dotenv==1.1.1
 pymysql==1.1.2
