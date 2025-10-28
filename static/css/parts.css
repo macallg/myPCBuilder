@@ -17,7 +17,7 @@
 
 body {
   font-family: "Segoe UI", Roboto, sans-serif;
-  background-color: var(--bg);
+  background-color: #080710;
   margin: 0;
   padding: 2rem;
   display: flex;
@@ -27,9 +27,11 @@ body {
 }
 
 h1 {
-  color: var(--text-dark);
-  font-weight: 600;
-  margin-bottom: 1rem;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
 }
 
 .search-container {
