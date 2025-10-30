@@ -262,51 +262,51 @@ def my_build():
         flash("You must be signed in to view your builds.")
         return redirect('/login')
     
-    user_name=session['username']
+    user_name = session['username']
     build_id = request.args.get('build_id')
     conn = None
     try:
-        conn=get_db_connection_credential()
+        conn = get_db_connection_credential()
         with conn.cursor() as cursor:
-            sql_user_id = "SELECT id FROM app_users WHERE username = %s "
+            sql_user_id = "SELECT id FROM app_users WHERE username = %s"
             cursor.execute(sql_user_id, (user_name,))
             user_id = cursor.fetchone()
             if user_id:
-                user_id = user_id[0] 
-            sql_name="SELECT cf.name, c.name, cpc.name, cpu.name, gpu.name, ih.name, mem.name, mot.name, pow.name" \
-            " FROM " \
-            "builds b INNER JOIN case_fans cf ON b.case_fan_id=cf.id " \
-            "INNER JOIN cases c ON b.case_id=c.id " \
-            "INNER JOIN cpucoolers cpc ON b.cpucooler_id=cpc.id " \
-            "INNER JOIN cpus cpu ON b.cpu_id=cpu.id " \
-            "INNER JOIN gpus gpu ON b.gpu_id=gpu.id " \
-            "INNER JOIN internalharddrives ih ON b.internalharddrive_id=ih.id " \
-            "INNER JOIN memory mem ON b.memory_id=mem.id " \
-            "INNER JOIN motherboards mot ON b.motherboard_id=mot.id " \
-            "INNER JOIN powersupplies pow ON b.powersupply_id=pow.id " \
-            "WHERE b.user_id = %s AND b.build_id = %s "
-            cursor.execute(sql_name, (user_id, build_id))
-            build_names = cursor.fetchone()
-            sql_price="SELECT cf.price, c.price, cpc.price, cpu.price, gpu.price, ih.price, mem.price, mot.price, pow.price" \
-            " FROM " \
-            "builds b INNER JOIN case_fans cf ON b.case_fan_id=cf.id " \
-            "INNER JOIN cases c ON b.case_id=c.id " \
-            "INNER JOIN cpucoolers cpc ON b.cpucooler_id=cpc.id " \
-            "INNER JOIN cpus cpu ON b.cpu_id=cpu.id " \
-            "INNER JOIN gpus gpu ON b.gpu_id=gpu.id " \
-            "INNER JOIN internalharddrives ih ON b.internalharddrive_id=ih.id " \
-            "INNER JOIN memory mem ON b.memory_id=mem.id " \
-            "INNER JOIN motherboards mot ON b.motherboard_id=mot.id " \
-            "INNER JOIN powersupplies pow ON b.powersupply_id=pow.id " \
-            "WHERE b.user_id = %s AND b.build_id = %s "
-            cursor.execute(sql_price, (user_id, build_id))
-            build_prices = cursor.fetchone()
+                user_id = user_id['id']  # Fixed: was 'user_id', should be 'id'
+            
+            # Use aliases to avoid key conflicts
+            sql_build = """
+            SELECT 
+                cf.name as case_fan_name, cf.price as case_fan_price,
+                c.name as case_name, c.price as case_price,
+                cpc.name as cpucooler_name, cpc.price as cpucooler_price,
+                cpu.name as cpu_name, cpu.price as cpu_price,
+                gpu.name as gpu_name, gpu.price as gpu_price,
+                ih.name as harddrive_name, ih.price as harddrive_price,
+                mem.name as memory_name, mem.price as memory_price,
+                mot.name as motherboard_name, mot.price as motherboard_price,
+                pow.name as powersupply_name, pow.price as powersupply_price
+            FROM builds b 
+            INNER JOIN case_fans cf ON b.case_fan_id=cf.id 
+            INNER JOIN cases c ON b.case_id=c.id 
+            INNER JOIN cpucoolers cpc ON b.cpucooler_id=cpc.id 
+            INNER JOIN cpus cpu ON b.cpu_id=cpu.id 
+            INNER JOIN gpus gpu ON b.gpu_id=gpu.id 
+            INNER JOIN internalharddrives ih ON b.internalharddrive_id=ih.id 
+            INNER JOIN memory mem ON b.memory_id=mem.id 
+            INNER JOIN motherboards mot ON b.motherboard_id=mot.id 
+            INNER JOIN powersupplies pow ON b.powersupply_id=pow.id 
+            WHERE b.user_id = %s AND b.build_id = %s
+            """
+            cursor.execute(sql_build, (user_id, build_id))
+            build_data = cursor.fetchone()
+            
     except Exception as e:
-        print("Login DB error:", e)
-        return render_template('login.html', error="Internal error. Try again later.")
+        print("Build fetch error:", e)
+        flash("Error loading build data.")
+        return redirect('/')
     finally:
-            if conn:
-                conn.close()
-
+        if conn:
+            conn.close()
     
-    return render_template('my_build.html',build_names=build_names, build_prices=build_prices)
+    return render_template('my_build.html', build_data=build_data or {})

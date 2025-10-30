@@ -1,115 +1,111 @@
 {% block head %}
-<!--the head which
-    gives the title in the tab
-    a description
-    a viewpoint so  the site be sized right
-    a link to the css for the html
--->
 <title>Builds</title>
 <meta charset="UTF-8">
-<meta name="description" content="Users can choose there own builds">
+<meta name="description" content="Users can choose their own builds">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 {% endblock %}
 
 {% block body %}
-<!-- add the home button
-    and gives classes so i can edit just this button in the main css
--->
+
 <div class="top-nav">
     <a href="{{ url_for('home') }}" class="home-button">Home</a>
-    <h1 class="page-title">My Builds</h1>
 </div>
-<!--
-    Three buttons to pull three different builds with different data to the site 
-    are currently fixed
-    classes are for the css
+<header>
+    <h1>My Build</h1>
+</header>
 
--->
+<!-- Left-side build buttons -->
 <div class="left-build-buttons">
-    <a href="{{ url_for('my_build') }}">
-    <button id="001">Build 1</button>
+    <a href="{{ url_for('my_build', build_id=1) }}">
+        <button id="001">Build 1</button>
     </a>
-    <a href="{{ url_for('my_build') }}">
+    <a href="{{ url_for('my_build', build_id=2) }}">
         <button id="002">Build 2</button>
     </a>
-    <a href="{{ url_for('my_build') }}">
+    <a href="{{ url_for('my_build', build_id=3) }}">
         <button id="003">Build 3</button>
     </a>
 </div>
-<canvas id="lineChart" width="800" height="400"></canvas>
-<script>
 
-    // Flask data passed to JS
-    const partTypes = ["Case Fan",
-        "Case",
-        "CPU Cooler",
-        "CPU",
-        "GPU",
-        "Internal Hard Drive",
-        "Memory",
-        "Motherboard",
-        "PowerSupply",
-        "Total Price"]
-        
-    const part_name = {{ build_names | tojson }};
-    const prices = {{ build_prices | tojson }};
-    
-    const ctx = document.getElementById('lineChart');
+<div class="build-container">
+    <!-- Build Data Table -->
+    {% if build_data %}
+    <table class="build-table">
+        <thead>
+            <tr>
+                <th>Component Type</th>
+                <th>Part Name</th>
+                <th class="price-col">Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Case Fan</td>
+                <td>{{ build_data.case_fan_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.case_fan_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>Case</td>
+                <td>{{ build_data.case_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.case_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>CPU Cooler</td>
+                <td>{{ build_data.cpucooler_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.cpucooler_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>CPU</td>
+                <td>{{ build_data.cpu_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.cpu_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>GPU</td>
+                <td>{{ build_data.gpu_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.gpu_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>Internal Hard Drive</td>
+                <td>{{ build_data.harddrive_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.harddrive_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>Memory</td>
+                <td>{{ build_data.memory_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.memory_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>Motherboard</td>
+                <td>{{ build_data.motherboard_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.motherboard_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>Power Supply</td>
+                <td>{{ build_data.powersupply_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.powersupply_price|float) }}</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="2">Total Price</td>
+                <td class="price-col">
+                    ${{ "%.2f"|format(
+                        (build_data.case_fan_price|float) +
+                        (build_data.case_price|float) +
+                        (build_data.cpucooler_price|float) +
+                        (build_data.cpu_price|float) +
+                        (build_data.gpu_price|float) +
+                        (build_data.harddrive_price|float) +
+                        (build_data.memory_price|float) +
+                        (build_data.motherboard_price|float) +
+                        (build_data.powersupply_price|float)
+                    ) }}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    {% else %}
+    <p class="no-data-message">No build data found. Please select a build or create a new one.</p>
+    {% endif %}
+</div>
 
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-        labels: partTypes,
-        datasets: [{
-            label: 'Part Name)',
-            data: part_name,
-            borderColor: 'rgba(75, 192, 192, 1)',
-            backgroundColor: 'rgba(75, 192, 192, 0.2)',
-            fill: true,
-            tension: 0.3, // smooth curve
-            pointRadius: 5,
-            pointHoverRadius: 7
-        },
-        {
-          label: 'Price',
-          data: prices,
-          backgroundColor: 'rgba(255, 99, 132, 0.6)',
-          borderColor: 'rgba(255, 99, 132, 1)',
-          borderWidth: 1
-        }
-    ]
-        },
-        options: {
-        responsive: true,
-        plugins: {
-            legend: {
-            display: true,
-            position: 'top'
-            },
-            title: {
-            display: true,
-            text: 'Part Type vs. Price'
-            }
-        },
-        scales: {
-            y: {
-            beginAtZero: true,
-            title: {
-                display: true,
-                text: 'Price ($)'
-            }
-            },
-            x: {
-            title: {
-                display: true,
-                text: 'Part Type'
-            }
-            }
-        }
-        }
-    });
-</script>
 {% endblock %}
