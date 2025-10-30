@@ -264,15 +264,24 @@ def my_build():
     
     user_name = session['username']
     build_id = request.args.get('build_id')
+    
+    # If no build_id provided, default to build 1
+    if not build_id:
+        build_id = 1
+    
     conn = None
     try:
         conn = get_db_connection_credential()
         with conn.cursor() as cursor:
             sql_user_id = "SELECT id FROM app_users WHERE username = %s"
             cursor.execute(sql_user_id, (user_name,))
-            user_id = cursor.fetchone()
-            if user_id:
-                user_id = user_id['id']  # Fixed: was 'user_id', should be 'id'
+            user_result = cursor.fetchone()
+            
+            if not user_result:
+                flash("User not found.")
+                return redirect('/')
+            
+            user_id = user_result['id']
             
             # Use aliases to avoid key conflicts
             sql_build = """
@@ -309,4 +318,4 @@ def my_build():
         if conn:
             conn.close()
     
-    return render_template('my_build.html', build_data=build_data or {})
+    return render_template('my_build.html', build_data=build_data, current_build_id=build_id)
