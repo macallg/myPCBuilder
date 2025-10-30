@@ -263,12 +263,15 @@ def my_build():
         return redirect('/login')
     
     user_name = session['username']
-    build_id = request.args.get('build_id', '1')  # Default to '1' as string
+    build_id = request.args.get('build_id', '1')
     
-    conn = None
+    conn_cred = None
+    conn_search = None
+    
     try:
-        conn = get_db_connection_credential()
-        with conn.cursor() as cursor:
+        # First, get user ID using credential connection
+        conn_cred = get_db_connection_credential()
+        with conn_cred.cursor() as cursor:
             sql_user_id = "SELECT id FROM app_users WHERE username = %s"
             cursor.execute(sql_user_id, (user_name,))
             user_result = cursor.fetchone()
@@ -278,8 +281,10 @@ def my_build():
                 return redirect('/')
             
             user_id = user_result['id']
-            
-            # Query for build data
+        
+        # Now get build data using search connection (has SELECT permissions)
+        conn_search = get_db_connection_search()
+        with conn_search.cursor() as cursor:
             sql_build = """
             SELECT 
                 cf.name as case_fan_name, cf.price as case_fan_price,
@@ -308,11 +313,14 @@ def my_build():
             
     except Exception as e:
         print("Build fetch error:", e)
-        flash("Error loading build data.")
         return redirect('/')
     finally:
-        if conn:
-            conn.close()
+        if conn_cred:
+            conn_cred.close()
+        if conn_search:
+            conn_search.close()
     
-    # Convert build_id to string for template comparison
+    if not build_data:
+        flash(f"No build found with ID {build_id}.")
+    
     return render_template('my_build.html', build_data=build_data, current_build_id=str(build_id))
