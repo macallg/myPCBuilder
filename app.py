@@ -263,11 +263,7 @@ def my_build():
         return redirect('/login')
     
     user_name = session['username']
-    build_id = request.args.get('build_id')
-    
-    # If no build_id provided, default to build 1
-    if not build_id:
-        build_id = 1
+    build_id = request.args.get('build_id', '1')  # Default to '1' as string
     
     conn = None
     try:
@@ -283,7 +279,7 @@ def my_build():
             
             user_id = user_result['id']
             
-            # Use aliases to avoid key conflicts
+            # Query for build data
             sql_build = """
             SELECT 
                 cf.name as case_fan_name, cf.price as case_fan_price,
@@ -296,15 +292,15 @@ def my_build():
                 mot.name as motherboard_name, mot.price as motherboard_price,
                 pow.name as powersupply_name, pow.price as powersupply_price
             FROM builds b 
-            INNER JOIN case_fans cf ON b.case_fan_id=cf.id 
-            INNER JOIN cases c ON b.case_id=c.id 
-            INNER JOIN cpucoolers cpc ON b.cpucooler_id=cpc.id 
-            INNER JOIN cpus cpu ON b.cpu_id=cpu.id 
-            INNER JOIN gpus gpu ON b.gpu_id=gpu.id 
-            INNER JOIN internalharddrives ih ON b.internalharddrive_id=ih.id 
-            INNER JOIN memory mem ON b.memory_id=mem.id 
-            INNER JOIN motherboards mot ON b.motherboard_id=mot.id 
-            INNER JOIN powersupplies pow ON b.powersupply_id=pow.id 
+            LEFT JOIN case_fans cf ON b.case_fan_id=cf.id 
+            LEFT JOIN cases c ON b.case_id=c.id 
+            LEFT JOIN cpucoolers cpc ON b.cpucooler_id=cpc.id 
+            LEFT JOIN cpus cpu ON b.cpu_id=cpu.id 
+            LEFT JOIN gpus gpu ON b.gpu_id=gpu.id 
+            LEFT JOIN internalharddrives ih ON b.internalharddrive_id=ih.id 
+            LEFT JOIN memory mem ON b.memory_id=mem.id 
+            LEFT JOIN motherboards mot ON b.motherboard_id=mot.id 
+            LEFT JOIN powersupplies pow ON b.powersupply_id=pow.id 
             WHERE b.user_id = %s AND b.build_id = %s
             """
             cursor.execute(sql_build, (user_id, build_id))
@@ -318,4 +314,5 @@ def my_build():
         if conn:
             conn.close()
     
-    return render_template('my_build.html', build_data=build_data, current_build_id=build_id)
+    # Convert build_id to string for template comparison
+    return render_template('my_build.html', build_data=build_data, current_build_id=str(build_id))
