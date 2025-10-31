@@ -43,6 +43,10 @@ def home():
 #handles when users click "sign up" button
 @app.route('/register', methods=['GET', 'POST'])
 def register():
+    #Users shouldn't be able to access register if they're signed in
+    if 'username' in session:
+        return redirect(url_for('home'))
+    
     if request.method == 'POST':
         #Pulls the username and password the user used to create an account
         username = request.form.get('username')
@@ -115,6 +119,8 @@ def check_password_strength(password):
 #handles when users click "sign in" button
 @app.route('/login', methods=['GET', 'POST'])
 def login():
+    if 'username' in session:
+        return redirect(url_for('home'))
     if request.method == 'POST':
         #Pulls the username and password the user used to create an account
         username = request.form.get('username')
