@@ -45,6 +45,7 @@ h1 {
   justify-content: center;
   width: 100%;
   max-width: 800px;
+  margin-top: 90px;
 }
 
 input, select {
