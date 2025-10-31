@@ -54,6 +54,12 @@ def register():
             flash("Please fill out all fields.")
             return redirect(url_for('register'))
         
+        #Check if the users password is strong
+        elif (not check_password_strength(password)):
+            flash("Create a strong password. Passwords on MyPCBuilder must be at least " \
+            "8 characters long, contain one special character, one number, one uppercase letter, and one lowercase letter.")
+            return redirect(url_for('register'))
+        
         #creates a hashed version of the users password to be sent to the database
         hashed_pw = bcrypt.generate_password_hash(password)
 
@@ -86,6 +92,24 @@ def register():
         return redirect('/login')
     
     return render_template('register.html')
+
+def check_password_strength(password):
+    special_characters = "!@#%&^*+?,<>"
+    if len(password) < 8:
+        return False
+
+    #These check to make sure that one of each requirement is included in the password
+    upper = any(c.isupper() for c in password)
+    lower = any(c.islower() for c in password)
+    digit = any(c.isdigit() for c in password)
+    special = any(c in special_characters for c in password)
+
+    #As long as all checks pass, the True is returned and the password is somewhat strong
+    if (upper and lower and digit and special):
+        return True
+    
+    return False
+
 
 
 #handles when users click "sign in" button
