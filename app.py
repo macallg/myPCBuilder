@@ -287,8 +287,7 @@ def my_build():
         return redirect('/login')
     
     user_name = session['username']
-    build_id = request.args.get('build_id', '1')
-    
+    build_id = request.args.get('build_number')    
     conn_cred = None
     conn_search = None
     
@@ -320,7 +319,7 @@ def my_build():
                 mem.name as memory_name, mem.price as memory_price,
                 mot.name as motherboard_name, mot.price as motherboard_price,
                 pow.name as powersupply_name, pow.price as powersupply_price
-            FROM builds b 
+            FROM build_number b 
             LEFT JOIN case_fans cf ON b.case_fan_id=cf.id 
             LEFT JOIN cases c ON b.case_id=c.id 
             LEFT JOIN cpucoolers cpc ON b.cpucooler_id=cpc.id 
