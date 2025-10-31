@@ -344,7 +344,5 @@ def my_build():
         if conn_search:
             conn_search.close()
     
-    if not build_data:
-        flash(f"No build found with ID {build_id}.")
     
     return render_template('my_build.html', build_data=build_data, current_build_id=str(build_id))
