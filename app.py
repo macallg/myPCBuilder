@@ -342,7 +342,6 @@ def my_build():
             
     except Exception as e:
         print("Build fetch error:", e)
-        return redirect('/')
     finally:
         if conn_cred:
             conn_cred.close()
