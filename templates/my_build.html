@@ -1,27 +1,114 @@
+{% extends 'base.html' %}
 {% block head %}
-<title>Builds</title>
+<title>My Build {{ current_build_id }}</title>
 <meta charset="UTF-8">
-<meta name="description" content="Users can choose there own builds">
+<meta name="description" content="Users can choose their own builds">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+
 {% endblock %}
 
 {% block body %}
 
 <div class="top-nav">
     <a href="{{ url_for('home') }}" class="home-button">Home</a>
-    <h1 class="page-title">My Builds</h1>
+    <h1 class="page-title">My Build #{{ current_build_id }}</h1>
 </div>
 
+<!-- Left-side build buttons -->
 <div class="left-build-buttons">
-    <a href="{{ url_for('my_build') }}">
-    <button id="001">Build 1</button>
+    <a href="{{ url_for('my_build', build_id=1) }}">
+        <button id="001" {% if current_build_id == '1' %}class="active"{% endif %}>Build 1</button>
     </a>
-    <a href="{{ url_for('my_build') }}">
-        <button id="002">Build 2</button>
+    <a href="{{ url_for('my_build', build_id=2) }}">
+        <button id="002" {% if current_build_id == '2' %}class="active"{% endif %}>Build 2</button>
     </a>
-    <a href="{{ url_for('my_build') }}">
-        <button id="003">Build 3</button>
+    <a href="{{ url_for('my_build', build_id=3) }}">
+        <button id="003" {% if current_build_id == '3' %}class="active"{% endif %}>Build 3</button>
     </a>
 </div>
+
+<div class="build-container">
+    <!-- Build Data Table -->
+    {% if build_data %}
+    <table class="build-table">
+        <thead>
+            <tr>
+                <th>Component Type</th>
+                <th>Part Name</th>
+                <th class="price-col">Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Case Fan</td>
+                <td>{{ build_data.case_fan_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.case_fan_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>Case</td>
+                <td>{{ build_data.case_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.case_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>CPU Cooler</td>
+                <td>{{ build_data.cpucooler_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.cpucooler_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>CPU</td>
+                <td>{{ build_data.cpu_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.cpu_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>GPU</td>
+                <td>{{ build_data.gpu_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.gpu_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>Internal Hard Drive</td>
+                <td>{{ build_data.harddrive_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.harddrive_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>Memory</td>
+                <td>{{ build_data.memory_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.memory_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>Motherboard</td>
+                <td>{{ build_data.motherboard_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.motherboard_price|float) }}</td>
+            </tr>
+            <tr>
+                <td>Power Supply</td>
+                <td>{{ build_data.powersupply_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.powersupply_price|float) }}</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="2">Total Price</td>
+                <td class="price-col">
+                    ${{ "%.2f"|format(
+                        (build_data.case_fan_price|float) +
+                        (build_data.case_price|float) +
+                        (build_data.cpucooler_price|float) +
+                        (build_data.cpu_price|float) +
+                        (build_data.gpu_price|float) +
+                        (build_data.harddrive_price|float) +
+                        (build_data.memory_price|float) +
+                        (build_data.motherboard_price|float) +
+                        (build_data.powersupply_price|float)
+                    ) }}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    {% else %}
+    <div class="no-data-message">
+        <h3>No build data found for Build #{{ current_build_id }}</h3>
+        <p>This build hasn't been created yet. Visit the <a href="{{ url_for('parts') }}">Parts page</a> to start building!</p>
+    </div>
+    {% endif %}
+</div>
+
 {% endblock %}

@@ -7,16 +7,20 @@
 
 {% block body %}
 
+<!--The class for top-nav bar that will be across (almost) all pages, for now just a home button to make it easy to return to the main page-->
 <div class="top-nav">
     <a href="{{ url_for('home') }}" class="home-button">Home</a>
+     <h1 class="page-title">MyPCBuilder</h1>
 </div>
 
 <div class="content">
-    <p class="app-label">MyPCBuilder</p>
     <div class="form">
         <h3>Login</h3>
 
-
+        <!--Flask is great, this handdles the error messages that may happen, and
+    puts them cleanly at the top of the sign up box in a red text-->
+    <!--Additionally, the flashed_messages, if there are any, are sent with the page they're
+    redirected to-->
         {% with messages = get_flashed_messages() %}
         {% if messages %}
         <div class="flash-messages">
@@ -33,9 +37,10 @@
 
             <label for="password">Password:</label>
             <input type="password" name="password" id="password" required autocomplete="current-password">
-
+            
             <button type="submit">Login</button>
         </form>
+        <!--Same as register page, this provides a convenient way for unregistered users to sign up instead of attempting to login-->
         <p>Don't have an account? <a href="{{ url_for('register') }}">Sign up</a></p>
     </div>
 </div>

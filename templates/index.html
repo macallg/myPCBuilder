@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 <!--The head that gives the charset, description, and the title for the tab-->
-<!--the head also connects the css file-->
+<!--the head also connects the css file using a link-->
 {% block head %}
   <title>MyPcBuilder</title> 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,7 +15,7 @@
     <h3>MyPcBuilder</h3>
   </header>
 
-<!--All three buttons linking to different web pages-->
+<!--All three buttons linking to different web pages, and adding three images to the buttons-->
   <div class="buttons">
     <div class="builds">
     <!--a button linking to parts page-->
@@ -32,6 +32,8 @@
       </a>
       </div>
       <div class="account">
+      <!--three buttons to sign-in and log-out or register for a account
+      also links to pictures with the words on them-->
     {% if current_user %}
       <p>Welcome, {{ current_user }}!</p>
       <a href="{{ url_for('logout') }}" class="buttons">Logout</a>
