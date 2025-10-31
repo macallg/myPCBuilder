@@ -134,7 +134,7 @@ def search():
     if len(q) > 200:
         return jsonify([]), 400
 
-    
+    #search for mysql database
     table_configs = {
         "gpus": {"name_col": "name", "extra_cols": ["memory", "core_clock"]},
         "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
