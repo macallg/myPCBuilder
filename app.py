@@ -343,6 +343,4 @@ def my_build():
             conn_cred.close()
         if conn_search:
             conn_search.close()
-    
-    
     return render_template('my_build.html', build_data=build_data, current_build_id=str(build_id))
