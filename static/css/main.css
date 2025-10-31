@@ -118,56 +118,70 @@ p {
 
 /* --- Build page specific styles --- */
 .build-container {
-  max-width: 1000px;
-  margin: 40px auto;
+  max-width: 900px;
+  margin: 100px auto 40px auto;
   padding: 20px;
-  margin-left: 200px; /* Make room for left sidebar buttons */
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .build-table {
   width: 100%;
+  max-width: 900px;
   border-collapse: collapse;
-  background: white;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
+  border-radius: 15px;
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .build-table th,
 .build-table td {
-  padding: 12px 15px;
+  padding: 15px 20px;
   text-align: left;
-  border-bottom: 1px solid #ddd;
-  color: #333; /* Dark text for white table */
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  color: #080710;
 }
 
 .build-table th {
-  background-color: #4CAF50;
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
   color: white;
   font-weight: bold;
   text-transform: uppercase;
   font-size: 14px;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.build-table tbody tr {
+  transition: background-color 0.2s ease;
 }
 
 .build-table tbody tr:hover {
-  background-color: #f5f5f5;
+  background-color: rgba(76, 175, 80, 0.08);
+}
+
+.build-table tbody tr:last-child {
+  border-bottom: none;
 }
 
 .build-table .price-col {
   text-align: right;
-  font-weight: 500;
-  color: #333;
+  font-weight: 600;
+  color: #080710;
 }
 
 .build-table .total-row {
-  background-color: #e8f5e9;
+  background: linear-gradient(135deg, rgba(76, 175, 80, 0.15) 0%, rgba(69, 160, 73, 0.15) 100%);
   font-weight: bold;
-  border-top: 3px solid #4CAF50;
+  border-top: 2px solid #4CAF50;
 }
 
 .build-table .total-row td {
-  padding: 15px;
-  font-size: 16px;
+  padding: 18px 20px;
+  font-size: 18px;
   color: #2e7d32;
 }
 
@@ -176,21 +190,24 @@ p {
   padding: 40px;
   color: #fff;
   font-size: 18px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 15px;
   margin: 20px 0;
   border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
 }
 
 .no-data-message h3 {
   color: #fff;
   margin-bottom: 15px;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
 }
 
 .no-data-message a {
   color: #4CAF50;
   text-decoration: none;
   font-weight: bold;
+  transition: color 0.3s ease;
 }
 
 .no-data-message a:hover {
@@ -202,10 +219,10 @@ p {
 .left-build-buttons {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   position: fixed;
   left: 20px;
-  top: 150px;
+  top: 120px;
   z-index: 1000;
 }
 
@@ -214,38 +231,40 @@ p {
 }
 
 .left-build-buttons button {
-  padding: 12px 24px;
-  border: 2px solid #4CAF50;
-  background-color: rgba(255, 255, 255, 0.95);
-  color: #4CAF50;
+  padding: 14px 28px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #fff;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: 10px;
   font-weight: bold;
-  font-size: 14px;
-  transition: all 0.3s;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  min-width: 120px;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+  min-width: 130px;
+  backdrop-filter: blur(10px);
 }
 
 .left-build-buttons button:hover {
-  background-color: #4CAF50;
+  background-color: rgba(76, 175, 80, 0.9);
+  border-color: #4CAF50;
   color: white;
-  transform: translateX(5px);
-  box-shadow: 0 4px 8px rgba(76, 175, 80, 0.4);
+  transform: translateX(8px);
+  box-shadow: 0 0 20px rgba(76, 175, 80, 0.4);
 }
 
 .left-build-buttons button.active {
   background-color: #4CAF50;
+  border-color: #4CAF50;
   color: white;
-  box-shadow: 0 4px 8px rgba(76, 175, 80, 0.4);
+  box-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
 }
 
 /* --- Responsive adjustments --- */
 @media (max-width: 1200px) {
   .build-container {
-    margin-left: auto;
-    margin-right: auto;
-    padding-top: 80px;
+    margin-top: 160px;
+    padding-top: 20px;
   }
 
   .left-build-buttons {
@@ -254,7 +273,7 @@ p {
     top: auto;
     flex-direction: row;
     justify-content: center;
-    margin: 20px auto;
+    margin: 90px auto 20px auto;
     width: 90%;
     max-width: 600px;
   }
@@ -291,16 +310,22 @@ p {
 
   .build-container {
     padding: 10px;
+    margin-top: 140px;
   }
 
   .build-table th,
   .build-table td {
-    padding: 8px 10px;
+    padding: 10px 12px;
     font-size: 13px;
+  }
+
+  .build-table .total-row td {
+    font-size: 16px;
   }
 
   .left-build-buttons {
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
+    margin-top: 80px;
   }
 }
