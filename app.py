@@ -299,7 +299,7 @@ def feed():
                        u.username,
                        b.build_name
                        FROM feed_posts f
-                       JOIN app_users u on f.user_id = u.user_id
+                       JOIN app_users u on f.user_id = u.id
                        JOIN builds b ON f.build_id = b.build_id
                        ORDER BY f.created_at DESC
                        """)
