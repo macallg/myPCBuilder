@@ -283,7 +283,39 @@ def search():
 #TBD
 @app.route('/feed')
 def feed():
-    return render_template('feed.html')
+    conn = None
+    cursor = None
+    posts = []
+
+    try:
+        conn = get_db_connection_search()
+        cursor = conn.cursor()
+        
+        cursor.execute("""
+                       SELECT
+                       f.post_id
+                       f.caption,
+                       f.created_at,
+                       u.username,
+                       b.build_name
+                       FROM feed_posts f
+                       JOIN app_users u on f.user_id = u.user_id
+                       JOIN builds b ON f.build_id = b.build_id
+                       ORDER BY f.created_at DESC
+                       """)
+        posts = cursor.fetchall()
+
+    except Exception as e:
+        print(f"[ERROR] Failed to fetch feed posts: {e}")
+        posts = []
+
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+    return render_template('feed.html', posts=posts)
 
 
 @app.route('/my_build')
