@@ -92,3 +92,22 @@ body {
   background-color: #f8f8f8;
 }
 
+.feed-post .post-header {
+    text-align: left;
+    margin-bottom: 0.5rem;
+}
+
+.feed-post .post-header h3 {
+    color: #0066ff; /* accent color */
+    margin: 0;
+}
+
+.feed-post .post-header p {
+    color: #fff; /* darker text for caption */
+    margin: 0.25rem 0;
+}
+
+.feed-post .post-header small {
+    color: #ccc;
+}
+

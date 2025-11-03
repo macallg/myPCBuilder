@@ -13,15 +13,13 @@
     <h1 class="page-title">MyPCBuilder Feed</h1>
 </div>
 
-
-<div class="content">
-    <p style="text-align: center">View others builds!</p>
-</div>
 {% for post in posts %}
 <div class="feed-post">
-    <h3>{{ post.username }}</h3>
-    <p>{{ post.caption }}</p>
-    <small>Build: {{ post.build_name }} | {{ post.created_at }}</small>
+     <div class="post-header">
+        <h3>{{ post.username }}</h3>
+        <p>{{ post.caption }}</p>
+        <small>Build: {{ post.build_name }} | {{ post.created_at }}</small>
+    </div>
     <div class ="feed-table-container">
         <table class="feed-table">
             <thead>
