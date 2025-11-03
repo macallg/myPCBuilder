@@ -57,7 +57,8 @@ body {
   background-color: #1a1a1a;
   border-radius: 12px;
   padding: 1rem 1.5rem;
-  margin: 2rem auto; /* spacing between posts */
+  padding-top: 1.5rem;
+  margin: 2rem auto 2rem; /* spacing between posts */
   width: 90%;
   max-width: 900px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.3);
@@ -89,7 +90,7 @@ body {
 .feed-table-container {
   width: 90%;
   max-width: 900px;
-  margin: 100px auto 2rem; /* centers table and adds spacing below top-nav */
+  margin: 0 auto 2rem; /* centers table and adds spacing below top-nav */
   overflow-x: auto;
 }
 
