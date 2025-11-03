@@ -293,7 +293,7 @@ def feed():
         
         cursor.execute("""
                        SELECT
-                       f.post_id
+                       f.post_id,
                        f.caption,
                        f.created_at,
                        u.username,
