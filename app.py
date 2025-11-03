@@ -293,16 +293,34 @@ def feed():
         
         cursor.execute("""
                        SELECT
-                       f.post_id,
-                       f.caption,
-                       f.created_at,
-                       u.username,
-                       b.build_name
-                       FROM feed_posts f
-                       JOIN app_users u on f.user_id = u.id
-                       JOIN builds b ON f.build_id = b.build_id
-                       ORDER BY f.created_at DESC
-                       """)
+                        f.post_id,
+                        f.caption,
+                        f.created_at,
+                        u.username,
+                        b.build_name,
+                        c.name AS case_name, c.type AS case_type,
+                        m.name AS motherboard_name, m.socket AS motherboard_socket,
+                        cpu.name AS cpu_name, cpu.core_count AS cpu_cores, cpu.core_clock AS core_clock,
+                        cooler.name AS cpucooler_name, cooler.size AS cpucooler_size,
+                        gpu.name AS gpu_name, gpu.chipset AS gpu_chipset, gpu.memory AS gpu_memory,
+                        mem.name AS memory_name, mem.modules_count AS memory_modules, mem.modules_size AS memory_size,
+                        hdd.name AS hdd_name, hdd.capacity AS hdd_capacity,
+                        fan.name AS fan_name, fan.size AS fan_size,
+                        psu.name AS psu_name, psu.wattage AS psu_wattage
+                        FROM feed_posts f
+                        JOIN app_users u ON f.user_id = u.id
+                        JOIN builds b ON f.build_id = b.build_id
+                        LEFT JOIN cases c ON b.case_id = c.id
+                        LEFT JOIN motherboards m ON b.motherboard_id = m.id
+                        LEFT JOIN cpus cpu ON b.cpu_id = cpu.id
+                        LEFT JOIN cpucoolers cooler ON b.cpucooler_id = cooler.id
+                        LEFT JOIN gpus gpu ON b.gpu_id = gpu.id
+                        LEFT JOIN memory mem ON b.memory_id = mem.id
+                        LEFT JOIN internalharddrives hdd ON b.internalharddrive_id = hdd.id
+                        LEFT JOIN case_fans fan ON b.case_fan_id = fan.id
+                        LEFT JOIN powersupplies psu ON b.powersupply_id = psu.id
+                        ORDER BY f.created_at DESC
+                        """)
         posts = cursor.fetchall()
 
     except Exception as e:

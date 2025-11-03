@@ -24,6 +24,17 @@
         <h3>{{ post.username }}</h3>
         <p>{{ post.caption }}</p>
         <small> Build: {{ post.build_name }} | {{ post.created_at }}</small>
+        <ul>
+            {% if post.case_name %}<li>Case: {{ post.case_name }} | {{ post.case_type }}</li> {% endif %}
+            {% if post.motherboard_name %}<li>Motherboard: {{ post.motherboard_name }} | {{ post.motherboard_socket }}</li> {% endif %}    
+            {% if post.cpu_name %}<li>CPU: {{ post.cpu_name }} | {{ post.cpu_cores }} | {{ post.core_clock }}</li> {% endif %}    
+            {% if post.cpucooler_name %}<li>CPU Cooler: {{ post.cpucooler_name }} | {{ post.cpucooler_size }}</li> {% endif %}   
+            {% if post.gpu_name %}<li>GPU: {{ post.gpu_name }} | {{ post.gpu_chipset }} | {{ post.gpu_memory }}</li> {% endif %}    
+            {% if post.memory_name %}<li>Memory: {{ post.memory_name }} | {{ post.memory_modules }} | {{ post.memory_size }}</li> {% endif %}    
+            {% if post.hdd_name %}<li>Storage: {{ post.hdd_name }} | {{ post.hdd_capacity }}</li> {% endif %}    
+            {% if post.fan_name %}<li>Case fans: {{ post.fan_name }} | {{ post.fan_size }}</li> {% endif %}    
+            {% if post.psu_name %}<li>PSU: {{ post.psu_name }} | {{ post.psu_wattage }}</li> {% endif %}         
+        </ul>
         </div>
 {% endfor %}
 {% endblock %}
