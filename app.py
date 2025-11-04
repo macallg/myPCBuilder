@@ -190,6 +190,7 @@ def parts():
 
 @app.route('/admin_dashboard')
 def admin_dashboard():
+    ##Make sure user is an admin
     if not session.get('is_admin'):
         flash("Access denied.")
         return redirect(url_for('home'))
