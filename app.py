@@ -347,7 +347,7 @@ def my_build():
         return redirect('/login')
     
     user_name = session['username']
-    build_id = request.args.get('build_number')    
+    build_id = request.args.get('build_id')    
     conn_cred = None
     conn_search = None
     
