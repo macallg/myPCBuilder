@@ -212,7 +212,7 @@ def search():
         "gpus": {"name_col": "name", "extra_cols": ["chipset", "memory", "core_clock"]},
         "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock", "microarchitecture"]},
         "motherboards": {"name_col": "name", "extra_cols": ["socket", "form_factor", "memory_slots"]},
-        "memory": {"name_col": "name", "extra_cols": ["speed_value", "modules_size",  "module_count"]},
+        "memory": {"name_col": "name", "extra_cols": ["speed_value", "modules_size",  "modules_count"]},
         "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "efficiency"]},
         "cases": {"name_col": "name", "extra_cols": ["type"]},
         "cpucoolers": {"name_col": "name", "extra_cols": ["size", "rpm_min", "rpm_max"]},
@@ -376,7 +376,7 @@ def my_build():
                 mem.name as memory_name, mem.price as memory_price,
                 mot.name as motherboard_name, mot.price as motherboard_price,
                 pow.name as powersupply_name, pow.price as powersupply_price
-            FROM build_number b 
+            FROM builds b 
             LEFT JOIN case_fans cf ON b.case_fan_id=cf.id 
             LEFT JOIN cases c ON b.case_id=c.id 
             LEFT JOIN cpucoolers cpc ON b.cpucooler_id=cpc.id 

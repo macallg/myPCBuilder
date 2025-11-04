@@ -9,6 +9,7 @@ const buildList = document.getElementById("buildList");
 const totalPriceElement = document.getElementById("totalPrice");
 const spinner = document.getElementById("loadingSpinner");
 const clearBuildBtn = document.getElementById("clearBuildBtn");
+const MULTI_ALLOWED = ["memory", "case_fans", "internalharddrives"]
 
 let buildParts = [];
 let debounceTimeout;
@@ -89,6 +90,15 @@ function attachSaveListeners() {
         category: btn.dataset.category,
         price: btn.dataset.price
       };
+
+      const sameCategoryExists = buildParts.some(
+        p => p.category === part.category
+      );
+
+      if (sameCategoryExists && !MULTI_ALLOWED.includes(part.category)) {
+        alert('You already have a ${part.category} in your build. Remove it first to add another.');
+        return;
+      }
 
       const alreadyAdded = buildParts.some(p => p.id === part.id && p.category === part.category);
       if (!alreadyAdded) {
