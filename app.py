@@ -413,7 +413,7 @@ def post_build_to_feed():
 
     user_name = session['username']
     caption = request.form.get('caption', '').strip()
-    build_number = request.form.get('build_id')
+    build_number = request.form.get('build_number')
 
     if not caption or len(caption) > 100:
         flash("Caption must be between 1 and 100 characters.")
@@ -432,7 +432,7 @@ def post_build_to_feed():
             user_id = user['id']
 
             cursor.execute(
-                """SELECT build_id FROM builds WHERE user_id = %s AND build_ %s""", (user_id, build_number))
+                """SELECT build_id FROM builds WHERE user_id = %s AND build_number %s""", (user_id, build_number))
             build = cursor.fetchone()
             if not build:
                 flash("That build doesn't exist or doesn't belong to you")
@@ -443,9 +443,13 @@ def post_build_to_feed():
             cursor.execute("""
                            SELECT 1 FROM feed_posts 
                            WHERE user_id = %s AND build_id = %s""", (user_id, build_id))
+            exists = cursor.fetchone()
+            if exists:
+                flash("This build has already been posted to the feed.")
+                return redirect(url_for('my_build', build_id = build))
             
             cursor.execute("""
-                           INSTERT INTO feed_posts (user_id, build_id, caption, created_at) 
+                           INSERT INTO feed_posts (user_id, build_id, caption, created_at) 
                            VALUES (%s, %s, %s, NOW())""", (user_id, build_id, caption))
             conn.commit()
 
