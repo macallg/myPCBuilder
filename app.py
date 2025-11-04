@@ -386,7 +386,7 @@ def my_build():
             LEFT JOIN memory mem ON b.memory_id=mem.id 
             LEFT JOIN motherboards mot ON b.motherboard_id=mot.id 
             LEFT JOIN powersupplies pow ON b.powersupply_id=pow.id 
-            WHERE b.user_id = %s AND b.build_id = %s
+            WHERE b.user_id = %s AND b.build_number = %s
             """
             cursor.execute(sql_build, (user_id, build_id))
             build_data = cursor.fetchone()
