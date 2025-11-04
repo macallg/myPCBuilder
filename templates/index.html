@@ -45,6 +45,9 @@
         <img src="{{ url_for('static', filename='images/Sign-up.jpg') }}" alt="Register">
       </a>
     {% endif %}
+    {% if session.get('is_admin') %}
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-button">Admin Panel</a>
+    {% endif %}
     </div>
   </div>
   

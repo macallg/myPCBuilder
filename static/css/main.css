@@ -260,6 +260,17 @@ p {
   box-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
 }
 
+.admin-button {
+  background-color: #ff3333;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 8px;
+  text-decoration: none;
+  margin-left: 15px;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
 /* --- Responsive adjustments --- */
 @media (max-width: 1200px) {
   .build-container {

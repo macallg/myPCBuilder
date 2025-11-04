@@ -154,6 +154,7 @@ def login():
             if bcrypt.check_password_hash(user['password_hash'], password):
                 #if it does, create a new session using the users username, which is unique
                 session['username'] = user['username']
+                session['admin'] = user['admin']
                 return redirect('/')
             
             else:
@@ -187,6 +188,12 @@ def logout():
 def parts():
     return render_template("/parts.html")
 
+@app.route('/admin_dashboard')
+def admin_dashboard():
+    if not session.get('is_admin'):
+        flash("Access denied.")
+        return redirect(url_for('home'))
+    return render_template('admin_dashboard.html')
 
 @app.route("/search", methods=["GET"])
 def search():
