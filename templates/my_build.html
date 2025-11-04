@@ -109,6 +109,16 @@
         <p>This build hasn't been created yet. Visit the <a href="{{ url_for('parts') }}">Parts page</a> to start building!</p>
     </div>
     {% endif %}
+    {% if build_data %}
+    <div class = "post-build-section">
+        <form id ="postBuildForm" action="{{ url_for('post_build_to_feed') }}" method="POST">
+            <input type="hidden" name="build_number" value="{{ current_build_id }}">
+            <label for="caption" class="caption-label">Caption your build: </label>
+            <textarea id="caption" name="caption" maxlength="100" placeholder="Write a short caption for your post" required></textarea>
+            <button type="submit" class="post-build-button">Post to Feed</button>
+        </form>
+    </div>
+    {% endif %}
 </div>
 
 {% endblock %}
