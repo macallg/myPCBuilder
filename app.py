@@ -433,7 +433,7 @@ def post_build_to_feed():
             user_id = user['id']
 
             cursor.execute(
-                """SELECT build_id FROM builds WHERE user_id = %s AND build_number %s""", (user_id, build_number))
+                """SELECT build_id FROM builds WHERE user_id = %s AND build_number = %s""", (user_id, build_number))
             build = cursor.fetchone()
             if not build:
                 flash("That build doesn't exist or doesn't belong to you")
