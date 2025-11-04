@@ -243,7 +243,7 @@ def search():
 
             
             conditions = " AND ".join([
-                "(" + "OR" .join([f"REPLACE(LOWER({col}), ' ', '') LIKE %s"
+                "(" + "OR " .join([f"REPLACE(LOWER({col}), ' ', '') LIKE %s"
                                    for col in all_search_cols]) + ")" for _ in terms
             ])
 
