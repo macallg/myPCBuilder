@@ -154,7 +154,7 @@ def login():
             if bcrypt.check_password_hash(user['password_hash'], password):
                 #if it does, create a new session using the users username, which is unique
                 session['username'] = user['username']
-                session['admin'] = user['admin']
+                session['is_admin'] = user['admin']
                 return redirect('/')
             
             else:
