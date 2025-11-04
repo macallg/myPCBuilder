@@ -209,15 +209,15 @@ def search():
 
     #search for mysql database
     table_configs = {
-        "gpus": {"name_col": "name", "extra_cols": ["memory", "core_clock"]},
-        "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock"]},
-        "motherboards": {"name_col": "name", "extra_cols": ["socket", "form_factor"]},
-        "memory": {"name_col": "name", "extra_cols": ["speed_value", "modules_size"]},
-        "powersupplies": {"name_col": "name", "extra_cols": ["wattage"]},
+        "gpus": {"name_col": "name", "extra_cols": ["chipset", "memory", "core_clock"]},
+        "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock", "microarchitecture"]},
+        "motherboards": {"name_col": "name", "extra_cols": ["socket", "form_factor", "memory_slots"]},
+        "memory": {"name_col": "name", "extra_cols": ["speed_value", "modules_size",  "module_count"]},
+        "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "efficiency"]},
         "cases": {"name_col": "name", "extra_cols": ["type"]},
-        "cpucoolers": {"name_col": "name", "extra_cols": ["rpm_min", "rpm_max"]},
-        "case_fans": {"name_col": "name", "extra_cols": ["rpm_min", "rpm_max"]},
-        "internalharddrives": {"name_col": "name", "extra_cols": ["efficiency", "capacity"]},
+        "cpucoolers": {"name_col": "name", "extra_cols": ["size", "rpm_min", "rpm_max"]},
+        "case_fans": {"name_col": "name", "extra_cols": ["size", "rpm_min", "rpm_max"]},
+        "internalharddrives": {"name_col": "name", "extra_cols": ["type", "capacity", "interface"]},
     }
     conn = None
     try:
@@ -238,29 +238,33 @@ def search():
 
             config = table_configs[table]
             name_col = config["name_col"]
-            extra_cols = ", ".join(config["extra_cols"])
-            if extra_cols:
-                extra_cols = ", " + extra_cols
+            extra_cols = config["extra_cols"]
+            all_search_cols = [name_col] + extra_cols
 
             
-            conditions = " AND ".join(
-                [f"REPLACE(LOWER({name_col}), ' ', '') LIKE %s" for _ in terms]
-            )
+            conditions = " AND ".join([
+                "(" + "OR" .join([f"REPLACE(LOWER({col}), ' ', '') LIKE %s"
+                                   for col in all_search_cols]) + ")" for _ in terms
+            ])
+
+            select_extra_cols = ", ".join(extra_cols)
+            if select_extra_cols:
+                select_extra_cols = ", " + select_extra_cols 
 
             sql = f"""
-            SELECT id, {name_col} AS name, price{extra_cols}, '{table}' AS category
+            SELECT id, {name_col} AS name, price{select_extra_cols}, '{table}' AS category
             FROM {table}
             WHERE {conditions}
             LIMIT 15
             """
 
-            like_terms = [f"%{term.replace(' ', '')}%" for term in terms]
+            like_terms = [f"%{term.replace(' ', '')}%" for term in terms for _ in all_search_cols]
             cursor.execute(sql, like_terms)
             rows = cursor.fetchall()
 
           
             for row in rows:
-                for col in config["extra_cols"]:
+                for col in extra_cols:
                     row.setdefault(col, None)
 
             all_results.extend(rows)
