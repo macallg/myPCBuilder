@@ -181,6 +181,7 @@ def signed_in_user():
 def logout():
     #When the user logs out, remove the key from the users session data
     session.pop('username', None)
+    session.pop('is_admin', None)
     return redirect("/")
 
 
@@ -406,3 +407,55 @@ def my_build():
         if conn_search:
             conn_search.close()
     return render_template('my_build.html', build_data=build_data, current_build_id=str(build_id))
+
+@app.route('/post_build_to_feed', methods=['POST'])
+def post_build_to_feed():
+
+    user_name = session['username']
+    caption = request.form.get('caption', '').strip()
+    build_number = request.form.get('build_id')
+
+    if not caption or len(caption) > 100:
+        flash("Caption must be between 1 and 100 characters.")
+        return redirect(url_for('my_build', build_id=build_id))
+    
+    conn = None
+    try:
+        conn = get_db_connection_credential()
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT id FROM app_users WHERE username = %s", (user_name,))
+            user = cursor.fetchone()
+
+            if not user:
+                flash("User not found.")
+                return redirect('/login')
+            user_id = user['id']
+
+            cursor.execute(
+                """SELECT build_id FROM builds WHERE user_id = %s AND build_ %s""", (user_id, build_number))
+            build = cursor.fetchone()
+            if not build:
+                flash("That build doesn't exist or doesn't belong to you")
+                return redirect(url_for('my_build', build_number=build_number))
+            
+            build_id=build['build_id']
+
+            cursor.execute("""
+                           SELECT 1 FROM feed_posts 
+                           WHERE user_id = %s AND build_id = %s""", (user_id, build_id))
+            
+            cursor.execute("""
+                           INSTERT INTO feed_posts (user_id, build_id, caption, created_at) 
+                           VALUES (%s, %s, %s, NOW())""", (user_id, build_id, caption))
+            conn.commit()
+
+            flash("Build successfully posted to the feed!")
+            return redirect(url_for('feed'))
+        
+    except Exception as e:
+        print ("Error posting to feed:", e)
+        flash("An error occured while posting your build.")
+        return redirect(url_for('my_build', build_number = build_number))
+    finally:
+        if conn:
+            conn.close()
