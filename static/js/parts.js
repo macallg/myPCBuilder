@@ -96,6 +96,26 @@ function attachSaveListeners() {
       );
 
       if (sameCategoryExists && !MULTI_ALLOWED.includes(part.category)) {
+        switch (part.category){
+          case "gpus":
+            alert(`You already have a GPU in your build. Remove it first to add another.`);
+            return;
+          case "cpus":
+            alert(`You already have a CPU in your build. Remove it first to add another.`);
+            return;
+          case "motherboards":
+            alert(`You already have a motherboard in your build. Remove it first to add another.`);
+            return;
+          case "powersupplies":
+            alert(`You already have a power supply in your build. Remove it first to add another.`);
+            return;
+          case "cases":
+            alert(`You already have a case in your build. Remove it first to add another.`);
+            return;
+          case "cpucoolers":
+            alert(`You already have a CPU cooler in your build. Remove it first to add another.`);
+          
+        }
         alert(`You already have a ${part.category} in your build. Remove it first to add another.`);
         return;
       }
