@@ -96,7 +96,7 @@ function attachSaveListeners() {
       );
 
       if (sameCategoryExists && !MULTI_ALLOWED.includes(part.category)) {
-        alert('You already have a ${part.category} in your build. Remove it first to add another.');
+        alert(`You already have a ${part.category} in your build. Remove it first to add another.`);
         return;
       }
 
@@ -135,7 +135,7 @@ function updateBuildList() {
       const saveBtn = document.querySelector(`.save-btn[data-id='${part.id}'][data-category='${part.category}']`);
       if (saveBtn) {
         saveBtn.textContent = "Save to Build";
-        saveBtn.style.backgroundColor = "var(--accent)";
+        saveBtn.style.backgroundColor = "var(--save-accent)";
       }
     });
 
