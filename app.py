@@ -416,43 +416,52 @@ def post_build_to_feed():
     caption = request.form.get('caption', '').strip()
     build_number = request.form.get('build_number')
 
+    if not user_name:
+        flash("You must be logged in to post.")
+        return redirect('/login')
     if not caption or len(caption) > 100:
         flash("Caption must be between 1 and 100 characters.")
-        return redirect(url_for('my_build', build_id=build_id))
+        return redirect(url_for('my_build', build_number = build_number))
     
-    conn = None
+    cred_conn = None
+    search_conn = None
+
     try:
-        conn = get_db_connection_credential()
-        with conn.cursor() as cursor:
-            cursor.execute("SELECT id FROM app_users WHERE username = %s", (user_name,))
-            user = cursor.fetchone()
+        cred_conn = get_db_connection_credential()
+        with cred_conn.cursor() as cred_cursor:
+            
+            cred_cursor.execute("SELECT id FROM app_users WHERE username = %s", (user_name,))
+            user = cred_cursor.fetchone()
 
             if not user:
                 flash("User not found.")
                 return redirect('/login')
             user_id = user['id']
-
-            cursor.execute(
-                """SELECT build_id FROM builds WHERE user_id = %s AND build_number = %s""", (user_id, build_number))
-            build = cursor.fetchone()
-            if not build:
-                flash("That build doesn't exist or doesn't belong to you")
-                return redirect(url_for('my_build', build_number=build_number))
             
-            build_id=build['build_id']
+            search_conn = get_db_connection_search()
+            with search_conn.cursor() as cursor:
 
-            cursor.execute("""
-                           SELECT 1 FROM feed_posts 
-                           WHERE user_id = %s AND build_id = %s""", (user_id, build_id))
-            exists = cursor.fetchone()
-            if exists:
-                flash("This build has already been posted to the feed.")
-                return redirect(url_for('my_build', build_id = build))
+                cursor.execute(
+                    """SELECT build_id FROM builds WHERE user_id = %s AND build_number = %s""", (user_id, build_number))
+                build = cursor.fetchone()
+                if not build:
+                    flash("That build doesn't exist or doesn't belong to you")
+                    return redirect(url_for('my_build', build_number=build_number))
             
-            cursor.execute("""
-                           INSERT INTO feed_posts (user_id, build_id, caption, created_at) 
-                           VALUES (%s, %s, %s, NOW())""", (user_id, build_id, caption))
-            conn.commit()
+                build_id=build['build_id']
+
+                cursor.execute("""
+                            SELECT 1 FROM feed_posts 
+                            WHERE user_id = %s AND build_id = %s""", (user_id, build_id))
+                exists = cursor.fetchone()
+                if exists:
+                    flash("This build has already been posted to the feed.")
+                    return redirect(url_for('my_build', build_id = build))
+            
+                cursor.execute("""
+                               INSERT INTO feed_posts (user_id, build_id, caption, created_at) 
+                               VALUES (%s, %s, %s, NOW())""", (user_id, build_id, caption))
+                search_conn.commit()
 
             flash("Build successfully posted to the feed!")
             return redirect(url_for('feed'))
@@ -462,5 +471,7 @@ def post_build_to_feed():
         flash("An error occured while posting your build.")
         return redirect(url_for('my_build', build_number = build_number))
     finally:
-        if conn:
-            conn.close()
+        if cred_conn:
+            cred_conn.close()
+        if search_conn:
+            search_conn.close()
