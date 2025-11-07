@@ -150,6 +150,11 @@ def login():
             conn.close()
 
         if user:
+            #checks if user is banned
+            if user['banned']:
+                flash("Your account has been banned.")
+                return redirect(url_for('login'))
+
             #Checks if the users attempted password matches the password hash in the database when encrypted with the same exact salt
             if bcrypt.check_password_hash(user['password_hash'], password):
                 #if it does, create a new session using the users username, which is unique
@@ -191,11 +196,50 @@ def parts():
 
 @app.route('/admin_dashboard')
 def admin_dashboard():
-    ##Make sure user is an admin
+    #Make sure user is an admin
     if not session.get('is_admin'):
         flash("Access denied.")
         return redirect(url_for('home'))
     return render_template('admin_dashboard.html')
+
+@app.route('/admin_dashboard/admin_users')
+def admin_users():
+    # Check for admin access
+    if not session.get('is_admin'):
+        flash("Access denied.")
+        return redirect(url_for('home'))
+
+    try:
+        conn = get_db_connection_search()
+        cursor = conn.cursor(dictionary=True)  # note: 'dictionary', not 'directory'
+        cursor.execute("SELECT id, username, banned, admin FROM app_users")
+        users = cursor.fetchall()
+    except Exception as e:
+        print("[ERROR] Fetching users:", e)
+        users = []
+    finally:
+        if conn:
+            conn.close()
+
+    return render_template('admin_users.html', users=users)
+
+@app.route('/admin_dashboard/toggle_ban/<int:user_id>', methods=['POST'])
+def toggle_ban(user_id):
+    conn = get_db_connection_credential()
+    with conn.cursor() as cursor:
+        cursor.execute("UPDATE app_users SET banned = NOT banned WHERE id = %s", (user_id,))
+        conn.commit()
+    conn.close()
+    return redirect(url_for('admin_users'))
+
+@app.route('/admin_dashboard/toggle_admin/<int:user_id>', methods=['POST'])
+def toggle_admin(user_id):
+    conn = get_db_connection_credential()
+    with conn.cursor() as cursor:
+        cursor.execute("UPDATE app_users SET admin = NOT admin WHERE id = %s", (user_id,))
+        conn.commit()
+    conn.close()
+    return redirect(url_for('admin_users'))
 
 @app.route("/search", methods=["GET"])
 def search():

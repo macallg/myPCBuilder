@@ -1,0 +1,59 @@
+.admin-users-container {
+    margin: 100px auto;
+    width: 90%;
+    max-width: 1000px;
+    color: #fff;
+    text-align: center;
+}
+
+.admin-users-container h1 {
+    color: #00bcd4;
+    margin-bottom: 30px;
+    text-shadow: 0 0 8px rgba(0, 188, 212, 0.4);
+}
+
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #1e1e1e;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+}
+
+.user-table th, .user-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #333;
+}
+
+.user-table th {
+    background-color: #252525;
+    color: #00bcd4;
+    font-weight: 600;
+}
+
+.user-table tr:hover {
+    background-color: #2a2a2a;
+}
+
+button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
+    transition: background 0.2s ease;
+}
+
+.ban-btn {
+    background-color: #e53935;
+}
+
+.admin-btn {
+    background-color: #43a047;
+}
+
+button:hover {
+    opacity: 0.85;
+}
