@@ -1,41 +1,48 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+{% block head %}
+  <title>Admin Users</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_users.css') }}">
+{% endblock %}
 
-{% block title %}Admin - User Management{% endblock %}
+{% block body %}
+<div class="top-nav">
+  <a href="{{ url_for('admin_dashboard') }}" class="home-button">Back</a>
+  <h1 class="page-title">User Management</h1>
+</div>
 
-{% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/users.css') }}">
-
-<div class="admin-users-container">
-    <h1>User Management</h1>
-
-    <table class="user-table">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Username</th>
-                <th>Banned</th>
-                <th>Admin</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for user in users %}
-            <tr>
-                <td>{{ user.id }}</td>
-                <td>{{ user.username }}</td>
-                <td>{{ 'Yes' if user.banned else 'No' }}</td>
-                <td>{{ 'Yes' if user.admin else 'No' }}</td>
-                <td>
-                    <form method="POST" action="{{ url_for('toggle_ban', user_id=user.id) }}" style="display:inline;">
-                        <button type="submit" class="ban-btn">Toggle Ban</button>
-                    </form>
-                    <form method="POST" action="{{ url_for('toggle_admin', user_id=user.id) }}" style="display:inline;">
-                        <button type="submit" class="admin-btn">Toggle Admin</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<div class="users-container">
+  {% if users %}
+  <table class="users-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Username</th>
+        <th>Admin</th>
+        <th>Banned</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.id }}</td>
+        <td>{{ user.username }}</td>
+        <td>{{ user.admin }}</td>
+        <td>{{ user.banned }}</td>
+        <td>
+          <form action="{{ url_for('toggle_admin', user_id=user.id) }}" method="post" style="display:inline;">
+            <button type="submit">Toggle Admin</button>
+          </form>
+          <form action="{{ url_for('toggle_ban', user_id=user.id) }}" method="post" style="display:inline;">
+            <button type="submit">Toggle Ban</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No users found.</p>
+  {% endif %}
 </div>
 {% endblock %}
