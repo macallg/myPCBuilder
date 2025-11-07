@@ -214,6 +214,7 @@ def admin_users():
         cursor = conn.cursor(pymysql.cursors.DictCursor)
         cursor.execute("SELECT id, username, banned, admin FROM app_users")
         users = cursor.fetchall()
+        print("[DEBUG] Users fetched:", users)
     except Exception as e:
         print("[ERROR] Fetching users:", e)
         users = []
