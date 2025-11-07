@@ -150,11 +150,18 @@ def login():
             conn.close()
 
         if user:
+<<<<<<< HEAD
             #checks if user is banned
             if user['banned']:
                 flash("Your account has been banned.")
                 return redirect(url_for('login'))
 
+=======
+            if user['banned']:
+                flash("Your account has been banned.")
+                return redirect(url_for('login'))
+            
+>>>>>>> d3ec1a772a442b4bc42628bb19d7ff2fe74d17c6
             #Checks if the users attempted password matches the password hash in the database when encrypted with the same exact salt
             if bcrypt.check_password_hash(user['password_hash'], password):
                 #if it does, create a new session using the users username, which is unique
