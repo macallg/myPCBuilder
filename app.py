@@ -211,13 +211,15 @@ def admin_users():
 
     try:
         conn = get_db_connection_search()
-        cursor = conn.cursor(dictionary=True)  # note: 'dictionary', not 'directory'
+        cursor = conn.cursor(pymysql.cursors.DictCursor)
         cursor.execute("SELECT id, username, banned, admin FROM app_users")
         users = cursor.fetchall()
     except Exception as e:
         print("[ERROR] Fetching users:", e)
         users = []
     finally:
+        if cursor:
+            cursor.close()
         if conn:
             conn.close()
 
