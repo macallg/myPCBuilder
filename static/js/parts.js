@@ -14,7 +14,7 @@ const MULTI_ALLOWED = ["memory", "case_fans", "internalharddrives"]
 let buildParts = [];
 let debounceTimeout;
 
-CATEGORY_LABELS = {
+const CATEGORY_LABELS = {
     "gpus": "GPU",
     "cpus": "CPU",
     "motherboards": "Motherboard",
@@ -78,7 +78,7 @@ async function performSearch() {
           html += `<td>${value}</td>`;
         }
       });
-      html += `<td>${CATEGORY_LABELS[item.catgeory] || item.category}</td>`;
+      html += `<td>${CATEGORY_LABELS[item.category] || item.category}</td>`;
       html += `<td><button class="save-btn" data-id="${item.id}" data-name="${item.name}" data-category="${item.category}"
        data-price="${item.price || 0}" data-chipset="${item.chipset || ''}" 
       data-capacity="${item.capacity || ''}" data-interface="${item.interface || ''}" 
@@ -163,8 +163,8 @@ function updateBuildList() {
   buildParts.forEach(part => {
     const li = document.createElement("li");
     const label = CATEGORY_LABELS[part.category] || part.category;
-    let desc = "";
-    let price = `$${parseFloatFloat(part.price).toFixed(2)}`;
+    let description = "";
+    let price = `$${parseFloat(part.price).toFixed(2)}`;
 
     if (part.category === "internalharddrives") {
       let size;
@@ -174,7 +174,7 @@ function updateBuildList() {
       else {
         size = `${part.capacity}GB`
       }
-      description = `${part.name} | ${size} |  ${part.interface} (${type})`;
+      description = `${part.name} | ${size} |  ${part.interface} (${part.type})`;
     }
     else if (part.category === "gpus" && part.chipset) {
       description = `${part.name} | ${part.chipset} (${label})`;
