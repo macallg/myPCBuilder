@@ -166,6 +166,7 @@ function updateBuildList() {
     let description = "";
     let price = `$${parseFloat(part.price).toFixed(2)}`;
 
+    /*Determines whether the storage should be displayed as GB or TB*/
     if (part.category === "internalharddrives") {
       let size;
       if (part.capacity > 1000) {
@@ -176,6 +177,7 @@ function updateBuildList() {
       }
       description = `${part.name} | ${size} |  ${part.interface} (${part.type})`;
     }
+    /*Adds the necessary chipset to the part description*/
     else if (part.category === "gpus" && part.chipset) {
       description = `${part.name} | ${part.chipset} (${label})`;
     }
@@ -183,7 +185,7 @@ function updateBuildList() {
       description = `${part.name} (${label})`;
     }
     li.innerHTML = `
-    <span>${description} - ${displayPrice}</span>
+    <span>${description} - ${price}</span>
           <button class="remove-btn">Remove</button>
         `;
 
