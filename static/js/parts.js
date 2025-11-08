@@ -67,7 +67,10 @@ async function performSearch() {
         }
       });
       html += `<td>${item.category}</td>`;
-      html += `<td><button class="save-btn" data-id="${item.id}" data-name="${item.name}" data-category="${item.category}" data-price="${item.price || 0}">Save to Build</button></td>`;
+      html += `<td><button class="save-btn" data-id="${item.id}" data-name="${item.name}" data-category="${item.category}"
+       data-price="${item.price || 0}" data-chipset="${item.chipset || ''}" 
+      data-capacity="${item.capacity || ''}" data-interface="${item.interface || ''}" 
+      data-type="${item.type || ''}">Save to Build</button></td>`;
       row.innerHTML = html;
       tbody.appendChild(row);
     });
@@ -88,7 +91,11 @@ function attachSaveListeners() {
         id: btn.dataset.id,
         name: btn.dataset.name,
         category: btn.dataset.category,
-        price: btn.dataset.price
+        price: btn.dataset.price,
+        chipset: btn.dataset.chipset,
+        capacity: btn.dataset.capacity,
+        interface: btn.dataset.interface,
+        type: btn.dataset.type
       };
 
       const sameCategoryExists = buildParts.some(
