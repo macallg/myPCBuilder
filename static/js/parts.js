@@ -142,11 +142,99 @@ function updateBuildList() {
   let total = 0;
 
   buildParts.forEach(part => {
+    let bComponent = "";
     const li = document.createElement("li");
-    li.innerHTML = `
-      <span>${part.name} (${part.category}) — $${parseFloat(part.price).toFixed(2)}</span>
-      <button class="remove-btn">Remove</button>
-    `;
+
+    switch (part.category){
+      case "gpus":
+        bComponent = "GPU";
+        li.innerHTML = `
+          <span>${part.name} | ${part.chipset} (${bComponent}) — $${parseFloat(part.price).toFixed(2)}</span>
+          <button class="remove-btn">Remove</button>
+        `;
+        break;
+
+      case "cpus":
+        bComponent = "CPU";
+        li.innerHTML = `
+          <span>${part.name} (${bComponent}) — $${parseFloat(part.price).toFixed(2)}</span>
+          <button class="remove-btn">Remove</button>
+        `;
+        break;   
+
+      case "motherboards":
+        bComponent = "Motherboard";
+        li.innerHTML = `
+          <span>${part.name} (${bComponent}) — $${parseFloat(part.price).toFixed(2)}</span>
+          <button class="remove-btn">Remove</button>
+        `;
+        break;
+
+      case "powersupplies":
+        bComponent = "Power Supply";
+        li.innerHTML = `
+          <span>${part.name} (${bComponent}) — $${parseFloat(part.price).toFixed(2)}</span>
+          <button class="remove-btn">Remove</button>
+        `;
+        break;
+
+      case "cases":
+        bComponent = "Case";
+        li.innerHTML = `
+          <span>${part.name} (${bComponent}) — $${parseFloat(part.price).toFixed(2)}</span>
+          <button class="remove-btn">Remove</button>
+        `;
+        break;
+
+      case "cpucoolers":
+        bComponent = "CPU Cooler";
+        li.innerHTML = `
+          <span>${part.name} (${bComponent}) — $${parseFloat(part.price).toFixed(2)}</span>
+          <button class="remove-btn">Remove</button>
+        `;
+        break;
+
+      case "memory":
+        bComponent = "Memory";
+        li.innerHTML = `
+          <span>${part.name} (${bComponent}) — $${parseFloat(part.price).toFixed(2)}</span>
+          <button class="remove-btn">Remove</button>
+      `;
+      break;
+
+      case "internalharddrives":
+        let size = 0;
+        if (part.type == "SSD") {
+          bComponent = "SSD";
+        }
+        else {
+          bComponent = "HDD";
+        }
+        if (part.capacity > 1000){
+          size = part.capacity / 1000; 
+          li.innerHTML = `
+            <span>${part.name} | ${size}TB | ${part.interface} (${bComponent}) — $${parseFloat(part.price).toFixed(2)}</span>
+            <button class="remove-btn">Remove</button>
+          `;
+        }
+        else {
+          size = part.capacity;
+          li.innerHTML = `
+          <span>${part.name} | ${size}GB | ${part.interface} (${bComponent}) — $${parseFloat(part.price).toFixed(2)}</span>
+          <button class="remove-btn">Remove</button>
+        `;
+        }
+        break;
+
+        case "case_fans":
+          bComponent = "Case Fan";
+          li.innerHTML = `
+          <span>${part.name} (${bComponent}) — $${parseFloat(part.price).toFixed(2)}</span>
+          <button class="remove-btn">Remove</button>
+        `;
+        break;
+    
+      }
 
     li.querySelector(".remove-btn").addEventListener("click", () => {
       buildParts = buildParts.filter(p => !(p.id === part.id && p.category === part.category));
