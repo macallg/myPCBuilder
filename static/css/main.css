@@ -95,20 +95,29 @@ header h1 {
   margin-top: 25px;
 }
 
-.builds img,
-.account img {
-  width: clamp(120px, 25vw, 180px);
-  height: auto;
-  border-radius: 10px;
-  border: 2px solid #333;
+.builds button,
+.account button {
+  padding: 15px 30px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-weight: bold;
+  font-size: 1.2rem;
+  border-radius: 12px;
   cursor: pointer;
-  transition: transform 0.3s, opacity 0.3s;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+  transition: all 0.3s ease;
+  min-width: 160px;
 }
 
-.builds img:hover,
-.account img:hover {
-  transform: scale(1.05);
-  opacity: 0.85;
+.builds button:hover,
+.account button:hover {
+  transform: scale(1.07);
+  background: rgba(76, 175, 80, 0.3);
+  border-color: #4CAF50;
+  box-shadow: 0 0 20px rgba(76, 175, 80, 0.4);
 }
 
 p {
