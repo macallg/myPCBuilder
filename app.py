@@ -422,6 +422,7 @@ def my_build():
         with conn_search.cursor() as cursor:
             sql_build = """
             SELECT 
+                b.build_name,
                 cf.name as case_fan_name, cf.price as case_fan_price,
                 c.name as case_name, c.price as case_price,
                 cpc.name as cpucooler_name, cpc.price as cpucooler_price,

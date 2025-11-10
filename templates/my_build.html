@@ -12,7 +12,7 @@
 
 <div class="top-nav">
     <a href="{{ url_for('home') }}" class="home-button">Home</a>
-    <h1 class="page-title">My Build #{{ current_build_id }}</h1>
+    <h1 class="page-title">{{ build_data.build_name if build_data.build_name else "My Build #" ~ current_build_id }} </h1>
 </div>
 
 <!-- Left-side build buttons -->
