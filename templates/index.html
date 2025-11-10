@@ -20,15 +20,15 @@
     <div class="builds">
     <!--a button linking to parts page-->
       <a href="{{ url_for('parts') }}">
-        <img src="{{ url_for('static', filename='images/Parts.jpg') }}" alt="Parts">
+        <button>Parts</button>
       </a>
-    <!--A button link to mybuilds page-->
+      
       <a href="{{ url_for('my_build') }}">
-        <img src="{{ url_for('static', filename='images/MyBuild.jpg') }}" alt="My Build">
+        <button>My Build</button>
       </a>
-    <!--A button linking to the feed page-->
+      
       <a href="{{ url_for('feed') }}">
-        <img src="{{ url_for('static', filename='images/Feed.jpg') }}" alt="Feed">
+        <button>Feed</button>
       </a>
       </div>
       <div class="account">
@@ -39,11 +39,11 @@
       <a href="{{ url_for('logout') }}" class="buttons">Logout</a>
     {% else %}
     <a href="{{ url_for('login') }}">
-        <img src="{{ url_for('static', filename='images/Sign-in.jpg') }}" alt="log-in">
-      </a>
-      <a href="{{ url_for('register') }}">
-        <img src="{{ url_for('static', filename='images/Sign-up.jpg') }}" alt="Register">
-      </a>
+      <button>Sign In</button>
+    </a>
+    <a href="{{ url_for('register') }}">
+      <button>Sign Up</button>
+    </a>
     {% endif %}
     {% if session.get('is_admin') %}
     <a href="{{ url_for('admin_dashboard') }}" class="admin-button">Admin Panel</a>
