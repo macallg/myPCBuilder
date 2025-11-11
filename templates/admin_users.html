@@ -10,9 +10,9 @@
   <h1 class="page-title">User Management</h1>
 </div>
 
-<div class="users-container">
+<div class="admin-users-container">
   {% if users %}
-  <table class="users-table">
+  <table class="admin-users-table">
     <thead>
       <tr>
         <th>ID</th>
@@ -27,8 +27,9 @@
       <tr>
         <td>{{ user.id }}</td>
         <td>{{ user.username }}</td>
-        <td>{{ user.admin }}</td>
-        <td>{{ user.banned }}</td>
+
+        <td>{{ 'Admin' if user.admin else 'User' }}</td>
+        <td>{{ 'Banned' if user.banned else 'Unbanned' }}</td>
         <td>
           <form action="{{ url_for('toggle_admin', user_id=user.id) }}" method="post" style="display:inline;">
             <button type="submit">Toggle Admin</button>
