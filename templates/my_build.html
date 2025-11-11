@@ -14,6 +14,31 @@
     <a href="{{ url_for('home') }}" class="home-button">Home</a>
     <h1 class="page-title">{{ build_data.build_name if build_data.build_name else "My Build #" ~ current_build_id }} </h1>
 </div>
+<div class="top-right-controls">
+    <button class="edit-build-btn" onclick="openEditNamePopup()">
+        ✏️ Edit Name
+    </button>
+</div>
+<div id="editNamePopup" class="popup">
+    <div class="popup-content">
+        <h2>Edit Build Name</h2>
+        <form action="/update_build_name" method="POST">
+            <input type="hidden" name="build_id" value="{{ build_id }}">
+            <input type="text" name="new_name" placeholder="New build name" required>
+            <button type="submit">Save</button>
+            <button type="button" onclick="closeEditNamePopup()">Cancel</button>
+        </form>
+    </div>
+</div>
+<script>
+    function openEditNamePopup() {
+        document.getElementById("editNamePopup").style.display = "flex";
+    }
+    function closeEditNamePopup() {
+        document.getElementById("editNamePopup").style.display = "none";
+    }
+    </script>
+    
 
 <!-- Left-side build buttons -->
 <div class="left-build-buttons">

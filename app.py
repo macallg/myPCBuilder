@@ -522,3 +522,24 @@ def post_build_to_feed():
             cred_conn.close()
         if search_conn:
             search_conn.close()
+            
+@app.route('/update_build_name', methods=['POST'])
+def update_build_name():
+    build_id = request.form.get("build_id")
+    new_name = request.form.get("new_name").strip()
+
+    if not new_name:
+        flash("Build name cannot be empty.")
+        return redirect(request.referrer)
+
+    conn = get_db_connection_builds()
+    with conn.cursor() as cursor:
+        cursor.execute("""
+            UPDATE builds
+            SET build_name = %s
+            WHERE build_number = %s
+        """, (new_name, build_id))
+        conn.commit()
+    conn.close()
+
+    return redirect(request.referrer)

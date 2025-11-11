@@ -407,3 +407,72 @@ p {
   transform: scale(1.05);
   box-shadow: 0 0 15px rgba(33, 150, 243, 0.6);
 }
+.top-right-controls {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+}
+
+.edit-build-btn {
+  background-color: #1a1a2e;
+  color: #fff;
+  border: 1px solid #4ecca3;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.edit-build-btn:hover {
+  background-color: #4ecca3;
+  color: black;
+}
+
+/* Popup */
+.popup {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.popup-content {
+  background: #16213e;
+  padding: 20px;
+  border-radius: 10px;
+  color: white;
+  width: 300px;
+  text-align: center;
+  border: 1px solid #4ecca3;
+}
+
+.popup-content input {
+  width: 90%;
+  padding: 8px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  border: none;
+}
+
+.popup-content button {
+  margin: 5px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.popup-content button[type="submit"] {
+  background-color: #4ecca3;
+}
+
+.popup-content button[type="button"] {
+  background-color: #555;
+  color: white;
+}
