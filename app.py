@@ -534,21 +534,20 @@ def update_build_name():
         flash("Build name cannot be empty.")
         return redirect(request.referrer)
     try:
-        conn_cred = get_db_connection_credential()
         conn = get_db_connection_credential()
         with conn.cursor() as cursor:
-            sql_name_update=("""
+            cursor.execute("""
                 UPDATE builds
                 SET build_name = %s
                 WHERE build_number = %s AND user_id = %s
+            """, (new_name, build_number, user_id))
+            conn.commit()
 
-            """, 
-            cursor.execute(new_name, build_id, user_name))
             conn.commit()
     except Exception as e:
         print("Build fetch error:", e)
     finally:
-        if conn_cred:
+        if conn:
             conn.close()
         
 
