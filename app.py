@@ -543,7 +543,7 @@ def update_build_name():
                 WHERE build_number = %s AND user_id = %s
 
             """, 
-            cursor.execute(new_name, build_id))
+            cursor.execute(new_name, build_id, user_name))
             conn.commit()
     except Exception as e:
         print("Build fetch error:", e)
