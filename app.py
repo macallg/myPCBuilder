@@ -527,19 +527,29 @@ def post_build_to_feed():
 def update_build_name():
     build_id = request.form.get("build_id")
     new_name = request.form.get("new_name").strip()
+    user_name = session['username']
+
 
     if not new_name:
         flash("Build name cannot be empty.")
         return redirect(request.referrer)
+    try:
+        conn_cred = get_db_connection_credential()
+        conn = get_db_connection_credential()
+        with conn.cursor() as cursor:
+            sql_name_update=("""
+                UPDATE builds
+                SET build_name = %s
+                WHERE build_number = %s AND user_id = %s
 
-    conn = get_db_connection_credential()
-    with conn.cursor() as cursor:
-        cursor.execute("""
-            UPDATE builds
-            SET build_name = %s
-            WHERE build_number = %s
-        """, (new_name, build_id))
-        conn.commit()
-    conn.close()
+            """, 
+            cursor.execute(new_name, build_id))
+            conn.commit()
+    except Exception as e:
+        print("Build fetch error:", e)
+    finally:
+        if conn_cred:
+            conn.close()
+        
 
     return redirect(request.referrer)
