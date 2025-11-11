@@ -26,6 +26,40 @@ const CATEGORY_LABELS = {
     "internalharddrives": "Internal Storage Drive"
 }
 
+function orderColumns(keys) {
+  const FIRST = "name";
+  const LAST = "price";
+
+  const middle_keys = [];
+
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (k !== "id" && k !== "category") {
+      middle_keys.push(k);
+    }
+  }
+
+  const middle = [];
+  for (let i = 0; i < middle_keys.length; i++) {
+    const k = middle_keys[i];
+    if (k !== FIRST && k !== LAST) {
+      middle.push(k);
+    }
+  }
+
+  middle.sort();
+
+  const finalKeys = [];
+  finalKeys.push(FIRST);
+  for (let i = 0; i < middle.length; i++) {
+    finalKeys.push(middle[i]);
+  }
+
+  finalKeys.push(LAST);
+
+  return finalKeys;
+}
+
 async function performSearch() {
   const query = input.value.trim();
   const category = categorySelect.value;
@@ -57,7 +91,9 @@ async function performSearch() {
     table.style.display = "table";
     table.classList.add("show");
 
-    const keys = Object.keys(data[0]);
+    const rawKeys = Object.keys(data[0]);
+    const keys = orderColumns(rawKeys);
+
     headerRow.innerHTML = "";
     keys.forEach(key => {
       if (key !== "id" && key !== "category") {
@@ -74,6 +110,39 @@ async function performSearch() {
           let value = item[key] ?? "—";
           if (key === "price" && !isNaN(value)) {
             value = `$${parseFloat(value).toFixed(2)}`;
+          }
+          
+          //Handles including the TB or GB for the drives capacity
+          if (key === "capacity") {
+            let size = item[key];
+            if (size >= 1000) {
+            value = `${value / 1000} TB`;
+            }
+            else {
+            value = `${value} GB`;
+            }
+          }
+          if (key === "size" && !isNaN(value)) {
+            value = `${value} mm`;
+          }
+          // Handles adding the GHz after the core clock for CPUs and GPUs
+          if (key === "core_clock" && !isNaN(value)) {
+            let coreClock = item[key];
+            if (coreClock >= 1000) {
+              value = `${value / 1000}`;
+              value = `${parseFloat(value).toFixed(2)} GHz`;
+            }
+            else {
+              value = `${value} MHz`;
+            }
+          }
+          // Handles adding GB after memory module sizes and GPU VRAM
+          if (key === "modules_size" || key === "memory") {
+            value = `${value} GB`
+          }
+
+          if (key == "wattage") {
+            value = `${value} W`
           }
           html += `<td>${value}</td>`;
         }
@@ -99,62 +168,50 @@ async function performSearch() {
 function attachSaveListeners() {
   document.querySelectorAll(".save-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      const part = {
-        id: btn.dataset.id,
-        name: btn.dataset.name,
-        category: btn.dataset.category,
-        price: btn.dataset.price,
-        chipset: btn.dataset.chipset,
-        capacity: btn.dataset.capacity,
-        interface: btn.dataset.interface,
-        type: btn.dataset.type
-      };
-
-      const sameCategoryExists = buildParts.some(
-        p => p.category === part.category
-      );
-
-      if (sameCategoryExists && !MULTI_ALLOWED.includes(part.category)) {
-        switch (part.category){
-          case "gpus":
-            alert(`You already have a GPU in your build. Remove it first to add another.`);
-            return;
-          case "cpus":
-            alert(`You already have a CPU in your build. Remove it first to add another.`);
-            return;
-          case "motherboards":
-            alert(`You already have a motherboard in your build. Remove it first to add another.`);
-            return;
-          case "powersupplies":
-            alert(`You already have a power supply in your build. Remove it first to add another.`);
-            return;
-          case "cases":
-            alert(`You already have a case in your build. Remove it first to add another.`);
-            return;
-          case "cpucoolers":
-            alert(`You already have a CPU cooler in your build. Remove it first to add another.`);
-          
+      const partId = btn.dataset.id;
+      const category = btn.dataset.category;
+      
+      let existing = buildParts.find(p => p.id === partId && p.category === category);
+      if (existing) {
+        if (MULTI_ALLOWED.includes(category)) {
+          existing.quantity++;
         }
-        alert(`You already have a ${part.category} in your build. Remove it first to add another.`);
-        return;
+        else {
+          alert(`You already have a ${CATEGORY_LABELS[category]} in your build. Remove it first to add another.`);
+          return;
+        }
+      } 
+      else {
+        // Create new part object with quantity = 1
+        const part = {
+          id: partId,
+          category: category,
+          name: btn.dataset.name,
+          chipset: btn.dataset.chipset,
+          price: btn.dataset.price,
+          interface: btn.dataset.interface,
+          capacity: btn.dataset.capacity,
+          type: btn.dataset.type,
+          quantity: 1
+        };
+
+        buildParts.push(part);
       }
 
-      const alreadyAdded = buildParts.some(p => p.id === part.id && p.category === part.category);
-      if (!alreadyAdded) {
-        buildParts.push(part);
         updateBuildList();
+
         btn.textContent = "✓ Saved";
-        btn.classList.add("saved");
-        btn.style.backgroundColor = "var(--success)";
+        btn.classList.add("saved");      
+        btn.classList.remove("removed"); 
+
         setTimeout(() => {
           btn.textContent = "Save to Build";
-          btn.style.backgroundColor = "var(--accent)";
-          btn.classList.remove("saved");
+          btn.classList.remove("saved");  
         }, 400);
-      }
+      });
     });
-  });
 }
+
 
 function updateBuildList() {
   buildList.innerHTML = "";
@@ -184,10 +241,43 @@ function updateBuildList() {
     else {
       description = `${part.name} (${label})`;
     }
+
+    let buildControls = "";
+
+    if(MULTI_ALLOWED.includes(part.category)) {
+      buildControls = 
+        `<span class = "part-actions">
+        <button class="decrease-btn">-</button>
+        <span class="quantity">${part.quantity}</span>
+        <button class="increase-btn">+</button>
+        <button class = "remove-btn">Remove</button>
+        </span>`;
+    }
+    else {
+      buildControls = 
+        `<button class = "remove-btn">Remove</button>`;
+    }
+
     li.innerHTML = `
-    <span>${description} - ${price}</span>
-          <button class="remove-btn">Remove</button>
-        `;
+      <span class="part-info">${description} - ${price}</span>
+      ${buildControls}`;
+    if (MULTI_ALLOWED.includes(part.category)) {
+      li.querySelector(".increase-btn").addEventListener("click", () => {
+        part.quantity++;
+        updateBuildList();
+      });
+
+      li.querySelector(".decrease-btn").addEventListener("click", () => {
+        if (part.quantity > 1) {
+        part.quantity--;
+        }
+        else {
+          // Remove entirely if quantity drops below 1
+          buildParts = buildParts.filter(p => !(p.id === part.id && p.category === part.category));
+        }
+        updateBuildList();
+      });
+    }
 
     li.querySelector(".remove-btn").addEventListener("click", () => {
       buildParts = buildParts.filter(p => !(p.id === part.id && p.category === part.category));
@@ -195,8 +285,10 @@ function updateBuildList() {
 
       const saveBtn = document.querySelector(`.save-btn[data-id='${part.id}'][data-category='${part.category}']`);
       if (saveBtn) {
-        saveBtn.textContent = "Save to Build";
-        saveBtn.style.backgroundColor = "var(--save-accent)";
+      saveBtn.textContent = "Save to Build";
+      saveBtn.classList.remove("saved");     
+      saveBtn.classList.add("removed");      
+
       }
     });
 
@@ -212,9 +304,11 @@ function updateBuildList() {
 clearBuildBtn.addEventListener("click", () => {
   buildParts = [];
   updateBuildList();
+
   document.querySelectorAll(".save-btn").forEach(btn => {
     btn.textContent = "Save to Build";
-    btn.style.backgroundColor = "var(--accent)";
+    btn.classList.remove("saved");
+    btn.classList.remove("removed");
   });
 });
 

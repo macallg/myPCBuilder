@@ -133,12 +133,16 @@ button.save-btn:hover {
 
 @keyframes flash {
   0% { background-color: var(--accent-light); }
-  50% { background-color: var(--success); }
-  100% { background-color: var(--success); }
+  50% { background-color: var(--accent-save); }
+  100% { background-color: var(--accent-save); }
 }
 
-button.saved {
+button.save-btn.saved {
   animation: flash 0.3s ease-in-out;
+}
+
+button.save-btn.removed {
+  background-color: var(--accent) !important;
 }
 
 #buildContainer {
@@ -279,3 +283,27 @@ button.saved {
     background-color: #dddddd;
     transform: scale(1.03);
 }
+
+.build-list li {
+  display: flex;
+  justify-content: space-between; /* Part info left, actions right */
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.part-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px; /* Small space between buttons and number */
+}
+
+.part-actions button {
+  padding: 2px 6px; /* Smaller buttons for inline look */
+  font-size: 0.9em;
+}
+
+.quantity {
+  min-width: 20px; /* Keeps number visible */
+  text-align: center;
+}
+
