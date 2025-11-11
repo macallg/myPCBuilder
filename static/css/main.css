@@ -410,7 +410,17 @@ p {
 .top-right-controls {
   position: fixed;
   top: 10px;
-  right: 10px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 1010;
+  background: rgba(26, 26, 46, 0.8); /* darker and more opaque */
+  padding: 6px 12px;
+  border-radius: 10px;
+  /* remove blur from here */
+  /* backdrop-filter: blur(0); */
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
 }
 
 .edit-build-btn {
