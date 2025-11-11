@@ -188,7 +188,7 @@ function attachSaveListeners() {
           category: category,
           name: btn.dataset.name,
           chipset: btn.dataset.chipset,
-          price: btn.dataset.price,
+          price: parseFloat(btn.dataset.price) || 0,
           interface: btn.dataset.interface,
           capacity: btn.dataset.capacity,
           type: btn.dataset.type,
@@ -219,10 +219,15 @@ function updateBuildList() {
 
   buildParts.forEach(part => {
     const li = document.createElement("li");
-    const label = CATEGORY_LABELS[part.category] || part.category;
-    let description = "";
-    let price = `$${parseFloat(part.price).toFixed(2)}`;
 
+    const label = CATEGORY_LABELS[part.category] || part.category;
+
+    const qty = part.quantity || 1;
+    let unitPrice = Number(part.price) || 0;
+    const lineTotal = unitPrice * qty;
+    
+
+    let description = "";
     /*Determines whether the storage should be displayed as GB or TB*/
     if (part.category === "internalharddrives") {
       let size;
@@ -248,7 +253,7 @@ function updateBuildList() {
       buildControls = 
         `<span class = "part-actions">
         <button class="decrease-btn">-</button>
-        <span class="quantity">${part.quantity}</span>
+        <span class="quantity">${qty}</span>
         <button class="increase-btn">+</button>
         <button class = "remove-btn">Remove</button>
         </span>`;
@@ -259,8 +264,9 @@ function updateBuildList() {
     }
 
     li.innerHTML = `
-      <span class="part-info">${description} - ${price}</span>
+      <span class="part-info">${description} - $${lineTotal.toFixed(2)}</span>
       ${buildControls}`;
+
     if (MULTI_ALLOWED.includes(part.category)) {
       li.querySelector(".increase-btn").addEventListener("click", () => {
         part.quantity++;
@@ -293,8 +299,9 @@ function updateBuildList() {
     });
 
     buildList.appendChild(li);
-    const numericPrice = parseFloat(part.price);
-    if (!isNaN(numericPrice)) total += numericPrice;
+    
+    
+    total += lineTotal;
   });
 
   totalPriceElement.textContent = `Total: $${total.toFixed(2)}`;
