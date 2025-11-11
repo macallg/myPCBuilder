@@ -532,7 +532,7 @@ def update_build_name():
         flash("Build name cannot be empty.")
         return redirect(request.referrer)
 
-    conn = get_db_connection_builds()
+    conn = get_db_connection_credential()
     with conn.cursor() as cursor:
         cursor.execute("""
             UPDATE builds
