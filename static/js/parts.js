@@ -171,34 +171,44 @@ function attachSaveListeners() {
       const partId = btn.dataset.id;
       const category = btn.dataset.category;
       
-      let existing = buildParts.find(p => p.id === partId && p.category === category);
-      if (existing) {
-        if (MULTI_ALLOWED.includes(category)) {
-          existing.quantity++;
+      if (!MULTI_ALLOWED.includes(category) && buildParts.some(p => p.category === category)) {
+        alert(`You already have a ${CATEGORY_LABELS[category] || category} in your build. Remove it first to add another.`);
+        return;
+      }
+
+      // Multi-allowed categories: increment quantity for same ID, otherwise add new entry.
+      if (MULTI_ALLOWED.includes(category)) {
+        const sameId = buildParts.find(p => p.id === partId && p.category === category);
+        if (sameId) {
+          sameId.quantity = (sameId.quantity || 1) + 1;
+        } else {
+          buildParts.push({
+            id: partId,
+            category: category,
+            name: btn.dataset.name,
+            chipset: btn.dataset.chipset,
+            // normalise price to a Number (strip currency if present)
+            price: Number(String(btn.dataset.price).replace(/[^0-9.]/g, "")) || 0,
+            interface: btn.dataset.interface,
+            capacity: btn.dataset.capacity,
+            type: btn.dataset.type,
+            quantity: 1
+          });
         }
-        else {
-          alert(`You already have a ${CATEGORY_LABELS[category]} in your build. Remove it first to add another.`);
-          return;
-        }
-      } 
-      else {
-        // Create new part object with quantity = 1
-        const part = {
+      } else {
+        // Single-instance category and none exists yet — add it
+        buildParts.push({
           id: partId,
           category: category,
           name: btn.dataset.name,
           chipset: btn.dataset.chipset,
-          price: parseFloat(btn.dataset.price) || 0,
+          price: Number(String(btn.dataset.price).replace(/[^0-9.]/g, "")) || 0,
           interface: btn.dataset.interface,
           capacity: btn.dataset.capacity,
           type: btn.dataset.type,
           quantity: 1
-        };
-
-        buildParts.push(part);
+        });
       }
-
-        updateBuildList();
 
         btn.textContent = "✓ Saved";
         btn.classList.add("saved");      
@@ -208,6 +218,8 @@ function attachSaveListeners() {
           btn.textContent = "Save to Build";
           btn.classList.remove("saved");  
         }, 400);
+
+        updateBuildList();
       });
     });
 }
@@ -223,7 +235,7 @@ function updateBuildList() {
     const label = CATEGORY_LABELS[part.category] || part.category;
 
     const qty = part.quantity || 1;
-    let unitPrice = Number(part.price) || 0;
+    let unitPrice = Number(String(part.price).replace(/[^0-9.]/g, "")) || 0;
     const lineTotal = unitPrice * qty;
     
 
