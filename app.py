@@ -14,7 +14,7 @@ app.secret_key = os.getenv('SECRET_KEY')
 def get_db_connection_credential():
     return pymysql.connect(
         host=os.getenv('db_host'),
-        user=os.getenv('db_user_manager'),
+        user=os.getenv('db_admin'),
         password=os.getenv('db_password'),
         database=os.getenv('db_name'),
         ##This returns each row from a query as a dictionary, making for easier access to data
@@ -242,6 +242,97 @@ def toggle_admin(user_id):
         conn.commit()
     conn.close()
     return redirect(url_for('admin_users'))
+
+@app.route('/submit_part', methods=['GET', 'POST'])
+def submit_part():
+    # Require sign-in
+    if 'username' not in session:
+        session.pop('_flashes',None) #clears other flashs
+        flash("You must be signed in to submit a part.")
+        return redirect('/login')
+
+    user_name = session['username']
+    conn = get_db_connection_credential()
+
+    # Define valid fields for each part type
+    part_fields = {
+        "case_fans": ["name", "price", "size", "color", "rpm_min", "rpm_max",
+                      "airflow_min", "airflow_max", "noise_min", "noise_max", "pwm"],
+        "cases": ["name", "price", "type", "color", "psu", "side_panel",
+                  "external_volume", "internal_35_bays"],
+        "cpucoolers": ["name", "price", "rpm_min", "rpm_max", "noise_level",
+                       "color", "size"],
+        "cpus": ["name", "price", "core_count", "core_clock", "boost_clock",
+                 "microarchitecture", "tdp", "graphics"],
+        "gpus": ["name", "price", "chipset", "memory", "core_clock", "boost_clock",
+                 "color", "length"],
+        "internalharddrives": ["name", "price", "capacity", "price_per_gb", "type",
+                               "cache", "form_factor", "interface"],
+        "memory": ["name", "price", "speed_type", "speed_value", "modules_count",
+                   "modules_size", "price_per_gb", "color", "first_word_latency",
+                   "cas_latency"],
+        "motherboards": ["name", "price", "socket", "form_factor", "max_memory",
+                         "memory_slots", "color"],
+        "powersupplies": ["name", "price", "type", "efficiency", "wattage",
+                          "modular", "color"]
+    }
+
+    if request.method == 'POST':
+        part_type = request.form.get('part_type')
+
+        if part_type not in part_fields:
+            flash("Invalid part type selected.")
+            conn.close()
+            return redirect('/submit_part')
+
+        try:
+            # Get the user's ID from app_users
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT id FROM app_users WHERE username = %s", (user_name,))
+                result = cursor.fetchone()
+
+                if not result:
+                    flash("User not found in database.")
+                    conn.close()
+                    return redirect('/login')
+
+                if isinstance(result, dict):
+                    user_id = result.get("id")
+                else:
+                    user_id = result[0]
+
+            # Collect all field values from form
+            field_values = [request.form.get(field) for field in part_fields[part_type]]
+
+            # Build SQL safely
+            placeholders = ', '.join(['%s'] * len(part_fields[part_type]))
+            columns = ', '.join(f'`{col}`' for col in part_fields[part_type])
+            sql = f"""
+                INSERT INTO pending_{part_type} (user_id, {columns})
+                VALUES (%s, {placeholders})
+            """
+
+            print("Running SQL:", sql)
+            print("With values:", [user_id] + field_values)
+
+            with conn.cursor() as cursor:
+                cursor.execute(sql, [user_id] + field_values)
+                conn.commit()
+
+            flash("Your submission has been sent for review!")
+            return redirect('/submit_part')
+
+        except Exception as e:
+            import traceback
+            print("[ERROR] Submission error:")
+            traceback.print_exc()
+            flash("There was an internal error submitting your part. Please try again later")
+
+        finally:
+            conn.close()
+
+    # Render page for GET requests
+    return render_template('submit_part.html', part_fields=part_fields)
 
 @app.route("/search", methods=["GET"])
 def search():

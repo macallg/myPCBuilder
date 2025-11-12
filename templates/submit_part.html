@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block head %}
+  <title>Submit a New Part | MyPCBuilder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/submit_part.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="submit-part-container">
+  <a href="{{ url_for('parts') }}" class="home-button">← Back to Parts</a>
+  <h2>Submit a New Part</h2>
+
+  <form id="partForm" method="POST" action="{{ url_for('submit_part') }}">
+    <label for="part_type">Select Part Type:</label>
+    <select id="part_type" name="part_type" required>
+      <option value="">--Select--</option>
+      {% for part in part_fields.keys() %}
+        <option value="{{ part }}">{{ part.replace('_', ' ').title() }}</option>
+      {% endfor %}
+    </select>
+
+    <!-- Dynamic fields will be inserted here -->
+    <div id="form-fields"></div>
+
+    <button type="submit" id="submitButton" style="display:none;">Submit Part</button>
+  </form>
+</div>
+
+<!-- This line correctly passes the dictionary to JS -->
+<script>
+  const partFields = JSON.parse('{{ part_fields | tojson | safe }}');
+</script>
+
+<!--Check for flash message-->
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for message in messages %}
+        <div class="flash-message">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<script src="{{ url_for('static', filename='js/submit_part.js') }}"></script>
+{% endblock %}
