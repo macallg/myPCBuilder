@@ -23,7 +23,7 @@
     <div class="popup-content">
         <h2>Edit Build Name</h2>
         <form action="/update_build_name" method="POST">
-            <input type="hidden" name="build_id" value="{{ build_id }}">
+            <input type="hidden" name="build_number" value="{{ current_build_id }}">
             <input type="text" name="new_name" placeholder="New build name" required>
             <button type="submit">Save</button>
             <button type="button" onclick="closeEditNamePopup()">Cancel</button>
@@ -42,13 +42,13 @@
 
 <!-- Left-side build buttons -->
 <div class="left-build-buttons">
-    <a href="{{ url_for('my_build', build_id=1) }}">
+    <a href="{{ url_for('my_build', build_number=1) }}">
         <button id="001" {% if current_build_id == '1' %}class="active"{% endif %}>Build 1</button>
     </a>
-    <a href="{{ url_for('my_build', build_id=2) }}">
+    <a href="{{ url_for('my_build', build_number=2) }}">
         <button id="002" {% if current_build_id == '2' %}class="active"{% endif %}>Build 2</button>
     </a>
-    <a href="{{ url_for('my_build', build_id=3) }}">
+    <a href="{{ url_for('my_build', build_number=3) }}">
         <button id="003" {% if current_build_id == '3' %}class="active"{% endif %}>Build 3</button>
     </a>
 </div>
