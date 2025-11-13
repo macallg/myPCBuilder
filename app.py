@@ -15,7 +15,7 @@ app.secret_key = os.getenv('SECRET_KEY')
 def get_db_connection_credential():
     return pymysql.connect(
         host=os.getenv('db_host'),
-        user=os.getenv('db_user_manager'),
+        user=os.getenv('db_admin'),
         password=os.getenv('db_password'),
         database=os.getenv('db_name'),
         ##This returns each row from a query as a dictionary, making for easier access to data
@@ -243,6 +243,247 @@ def toggle_admin(user_id):
         conn.commit()
     conn.close()
     return redirect(url_for('admin_users'))
+
+@app.route('/admin_part_submissions')
+def admin_part_submissions():
+    if 'username' not in session or not session.get('is_admin', False):
+        flash("You must be an admin to view this page.")
+        return redirect('/login')
+
+    conn = get_db_connection_search()
+    cursor = conn.cursor()
+
+    pending_parts = []
+    pending_tables = [
+        'pending_cpus',
+        'pending_gpus',
+        'pending_motherboards',
+        'pending_powersupplies',
+        'pending_cases',
+        'pending_memory',
+        'pending_storages'
+    ]
+
+    for table in pending_tables:
+        try:
+            cursor.execute(f"""
+                SELECT p.*, u.username AS submitted_by, '{table.replace("pending_", "").capitalize()}' AS category, '{table}' AS source_table
+                FROM {table} p
+                JOIN app_users u ON p.user_id = u.id
+                WHERE p.status='pending'
+            """)
+            rows = cursor.fetchall()
+            pending_parts.extend(rows)
+        except Exception as e:
+            print(f"[DEBUG] Could not fetch from {table}: {e}")
+
+    conn.close()
+    return render_template('admin_part_submissions.html', pending_parts=pending_parts)
+
+@app.route('/admin_dashboard/approve_submission/<table>/<int:part_id>', methods=['POST'])
+def approve_submission(table, part_id):
+    if not session.get('is_admin'):
+        flash("Access denied.")
+        return redirect(url_for('home'))
+
+    conn = get_db_connection_credential()
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+    try:
+        # Get the part info
+        cursor.execute(f"SELECT * FROM {table} WHERE id = %s", (part_id,))
+        part = cursor.fetchone()
+        if not part:
+            flash("Submission not found.")
+            return redirect(url_for('admin_part_submissions'))
+
+        # Build target table name (strip "pending_")
+        real_table = table.replace("pending_", "")
+
+        # Remove fields that shouldn't be inserted into real table
+        part.pop('id', None)
+        part.pop('status', None)
+        part.pop('user_id', None)
+
+        # Insert into real table
+        columns = ', '.join(part.keys())
+        placeholders = ', '.join(['%s'] * len(part))
+        sql = f"INSERT INTO {real_table} ({columns}) VALUES ({placeholders})"
+        cursor.execute(sql, tuple(part.values()))
+
+        # Mark submission as approved
+        cursor.execute(f"UPDATE {table} SET status = 'approved' WHERE id = %s", (part_id,))
+
+        conn.commit()
+        flash("Submission approved and added to main database.")
+    except Exception as e:
+        print("[ERROR] Approving submission:", e)
+        flash("Error approving submission.")
+    finally:
+        conn.close()
+
+    return redirect(url_for('admin_part_submissions'))
+
+@app.route('/admin_dashboard/deny_submission/<table>/<int:part_id>', methods=['POST'])
+def deny_submission(table, part_id):
+    if not session.get('is_admin'):
+        flash("Access denied.")
+        return redirect(url_for('home'))
+
+    conn = get_db_connection_credential()
+    with conn.cursor() as cursor:
+        cursor.execute(f"UPDATE {table} SET status = 'denied' WHERE id = %s", (part_id,))
+        conn.commit()
+    conn.close()
+
+    flash("Submission denied.")
+    return redirect(url_for('admin_part_submissions'))
+
+@app.route('/admin_dashboard/admin_add_part', methods=['GET', 'POST'])
+def admin_add_part():
+    if 'username' not in session or not session.get('is_admin', False):
+        flash("You must be an admin to view this page.")
+        return redirect('/login')
+
+    part_fields = {
+        "case_fans": ["name", "price", "size", "color", "rpm_min", "rpm_max",
+                      "airflow_min", "airflow_max", "noise_min", "noise_max", "pwm"],
+        "cases": ["name", "price", "type", "color", "psu", "side_panel",
+                  "external_volume", "internal_35_bays"],
+        "cpucoolers": ["name", "price", "rpm_min", "rpm_max", "noise_level",
+                       "color", "size"],
+        "cpus": ["name", "price", "core_count", "core_clock", "boost_clock",
+                 "microarchitecture", "tdp", "graphics"],
+        "gpus": ["name", "price", "chipset", "memory", "core_clock", "boost_clock",
+                 "color", "length"],
+        "internalharddrives": ["name", "price", "capacity", "price_per_gb", "type",
+                               "cache", "form_factor", "interface"],
+        "memory": ["name", "price", "speed_type", "speed_value", "modules_count",
+                   "modules_size", "price_per_gb", "color", "first_word_latency",
+                   "cas_latency"],
+        "motherboards": ["name", "price", "socket", "form_factor", "max_memory",
+                         "memory_slots", "color"],
+        "powersupplies": ["name", "price", "type", "efficiency", "wattage",
+                          "modular", "color"]
+    }
+
+    if request.method == 'POST':
+        part_type = request.form.get('part_type')
+        if part_type not in part_fields:
+            flash("Invalid part type selected.")
+            return redirect(url_for('admin_add_part'))
+
+        conn = get_db_connection_credential()
+        try:
+            field_values = [request.form.get(field) for field in part_fields[part_type]]
+            columns = ', '.join(f'`{col}`' for col in part_fields[part_type])
+            placeholders = ', '.join(['%s'] * len(part_fields[part_type]))
+            sql = f"INSERT INTO {part_type} ({columns}) VALUES ({placeholders})"
+
+            with conn.cursor() as cursor:
+                cursor.execute(sql, field_values)
+                conn.commit()
+
+            flash(f"{part_type} successfully added to the database.")
+            return redirect(url_for('admin_add_part'))
+        except Exception as e:
+            print("[ERROR] Admin add part:", e)
+            flash("An error occurred while adding the part. Check console for details.")
+        finally:
+            conn.close()
+
+    return render_template('admin_add_part.html', part_fields=part_fields)
+
+@app.route('/submit_part', methods=['GET', 'POST'])
+def submit_part():
+    # Require sign-in
+    if 'username' not in session:
+        session.pop('_flashes',None) #clears other flashs
+        flash("You must be signed in to submit a part.")
+        return redirect('/login')
+
+    user_name = session['username']
+    conn = get_db_connection_credential()
+
+    # Define valid fields for each part type
+    part_fields = {
+        "case_fans": ["name", "price", "size", "color", "rpm_min", "rpm_max",
+                      "airflow_min", "airflow_max", "noise_min", "noise_max", "pwm"],
+        "cases": ["name", "price", "type", "color", "psu", "side_panel",
+                  "external_volume", "internal_35_bays"],
+        "cpucoolers": ["name", "price", "rpm_min", "rpm_max", "noise_level",
+                       "color", "size"],
+        "cpus": ["name", "price", "core_count", "core_clock", "boost_clock",
+                 "microarchitecture", "tdp", "graphics"],
+        "gpus": ["name", "price", "chipset", "memory", "core_clock", "boost_clock",
+                 "color", "length"],
+        "internalharddrives": ["name", "price", "capacity", "price_per_gb", "type",
+                               "cache", "form_factor", "interface"],
+        "memory": ["name", "price", "speed_type", "speed_value", "modules_count",
+                   "modules_size", "price_per_gb", "color", "first_word_latency",
+                   "cas_latency"],
+        "motherboards": ["name", "price", "socket", "form_factor", "max_memory",
+                         "memory_slots", "color"],
+        "powersupplies": ["name", "price", "type", "efficiency", "wattage",
+                          "modular", "color"]
+    }
+
+    if request.method == 'POST':
+        part_type = request.form.get('part_type')
+
+        if part_type not in part_fields:
+            flash("Invalid part type selected.")
+            conn.close()
+            return redirect('/submit_part')
+
+        try:
+            # Get the user's ID from app_users
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT id FROM app_users WHERE username = %s", (user_name,))
+                result = cursor.fetchone()
+
+                if not result:
+                    flash("User not found in database.")
+                    conn.close()
+                    return redirect('/login')
+
+                if isinstance(result, dict):
+                    user_id = result.get("id")
+                else:
+                    user_id = result[0]
+
+            # Collect all field values from form
+            field_values = [request.form.get(field) for field in part_fields[part_type]]
+
+            # Build SQL safely
+            placeholders = ', '.join(['%s'] * len(part_fields[part_type]))
+            columns = ', '.join(f'`{col}`' for col in part_fields[part_type])
+            sql = f"""
+                INSERT INTO pending_{part_type} (user_id, {columns})
+                VALUES (%s, {placeholders})
+            """
+
+            print("Running SQL:", sql)
+            print("With values:", [user_id] + field_values)
+
+            with conn.cursor() as cursor:
+                cursor.execute(sql, [user_id] + field_values)
+                conn.commit()
+
+            flash("Your submission has been sent for review!")
+            return redirect('/submit_part')
+
+        except Exception as e:
+            import traceback
+            print("[ERROR] Submission error:")
+            traceback.print_exc()
+            flash("There was an internal error submitting your part. Please try again later")
+
+        finally:
+            conn.close()
+
+    # Render page for GET requests
+    return render_template('submit_part.html', part_fields=part_fields)
 
 @app.route("/search", methods=["GET"])
 def search():

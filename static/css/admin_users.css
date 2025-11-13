@@ -24,13 +24,12 @@ body {
 }
 
 .home-button {
-  background-color: #2ecc71;
-  color: #fff;
+  background-color: white;
+  color: black;
   padding: 8px 18px;
   border-radius: 8px;
   text-decoration: none;
   font-weight: bold;
-  transition: background 0.2s ease-in-out;
 }
 
 .home-button:hover {

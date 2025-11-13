@@ -12,8 +12,22 @@
 </div>
 
 <div class="admin-container">
-  <a href="{{ url_for('admin_users')}}" class="admin-btn">Users</a>
+  <button class="admin-btn" id="adminUsersBtn">Users</button>
   <button class="admin-btn" id="partSubmissionsBtn">Part Submissions</button>
   <button class="admin-btn" id="addPartsBtn">Add Parts</button>
 </div>
+
+<script>
+  document.getElementById('partSubmissionsBtn').addEventListener('click', () => {
+    window.location.href = "{{ url_for('admin_part_submissions') }}";
+  });
+
+  document.getElementById('addPartsBtn').addEventListener('click', () => {
+    window.location.href = "{{ url_for('admin_add_part') }}";
+  });
+  document.getElementById('adminUsersBtn').addEventListener('click', () => {
+  window.location.href = "{{ url_for('admin_users') }}";
+  });
+</script>
+
 {% endblock %}

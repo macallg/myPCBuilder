@@ -41,5 +41,8 @@
     <p id="totalPrice">Total: $0.00</p>
     <button id="clearBuildBtn">Clear Build</button>
   </div>
+  <div class="submit-button-container">
+    <a href="{{ url_for('submit_part') }}" class="submit-part-btn">Request a New Part</a>
+  </div>
   <script src="{{ url_for('static', filename='js/parts.js') }}"></script>
 {% endblock %}
