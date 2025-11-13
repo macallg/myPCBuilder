@@ -664,7 +664,7 @@ def my_build():
         return redirect('/login')
     
     user_name = session['username']
-    build_id = request.args.get('build_id')    
+    build_id = request.args.get('build_number')    
     conn_cred = None
     conn_search = None
     build_data = {}
@@ -703,7 +703,7 @@ def my_build():
             LEFT JOIN powersupplies pow ON b.powersupply_id=pow.id 
             WHERE b.user_id = %s AND b.build_number = %s
             """
-            cursor.execute(sql_build, (user_id, build_id))
+            cursor.execute(sql_build, (user_id, build_number))
             build_data = cursor.fetchone() or {}
             
             # If no build row found, keep build_data as {}
@@ -778,7 +778,7 @@ def my_build():
         if conn_search:
             conn_search.close()
 
-    return render_template('my_build.html', build_data=build_data, current_build_id=str(build_id))
+    return render_template('my_build.html', build_data=build_data, current_build_id=str(build_number))
 
 @app.route('/post_build_to_feed', methods=['POST'])
 def post_build_to_feed():
