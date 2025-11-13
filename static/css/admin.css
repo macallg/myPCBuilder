@@ -7,45 +7,7 @@ body {
   flex-direction: column;
   align-items: center;
   min-height: 100vh;
-}
-
-.admin-container {
-  margin-top: 120px; /* keeps content below the navbar */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 25px;
-  width: 100%;
-  max-width: 500px;
-}
-
-.admin-btn {
-  width: 100%;
-  padding: 15px 25px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  background-color: #4CAF50; 
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  box-shadow: 0 0 12px rgba(0, 255, 128, 0.3);
-  transition: all 0.3s ease;
-  letter-spacing: 0.5px;
-}
-
-.admin-btn:hover {
-  background-color: #00e0a1;
-  box-shadow: 0 0 20px rgba(0, 255, 128, 0.6);
-  transform: scale(1.05);
-}
-
-.page-title {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #00e0a1;
-  text-shadow: 0 0 10px rgba(0, 255, 128, 0.4);
-  margin-top: 100px;
+  overflow-x: hidden;
 }
 
 .top-nav {
@@ -54,21 +16,23 @@ body {
   left: 0;
   width: 100%;
   height: 70px;
-  background-color: rgba(255, 255, 255, 0.05);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: rgba(8, 7, 16, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   z-index: 1002;
   backdrop-filter: blur(10px);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+  padding: 0 32px;
 }
 
 .home-button {
   position: absolute;
   left: 20px;
   padding: 10px 20px;
-  background-color: #00b894;
+  background-color: white;
   color: #080710;
   font-weight: bold;
   text-decoration: none;
@@ -81,4 +45,95 @@ body {
 .home-button:hover {
   background-color: #00e0a1;
   transform: scale(1.05);
+}
+
+.page-title {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: white;
+  text-shadow: 0 0 10px rgba(0, 255, 128, 0.4);
+  margin: 0;
+  text-align: center;
+}
+
+.admin-container {
+  margin-top: 120px; 
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+  width: 100%;
+  max-width: 500px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 0 20px rgba(0, 255, 128, 0.15);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+label {
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+  text-shadow: 0 0 6px rgba(0, 255, 128, 0.3);
+}
+
+select,
+input {
+  width: 100%;
+  padding: 12px 15px;
+  border-radius: 10px;
+  border: none;
+  margin-bottom: 15px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+  font-size: 1rem;
+  box-shadow: inset 0 0 6px rgba(0, 255, 128, 0.2);
+}
+
+select:focus,
+input:focus {
+  outline: none;
+  box-shadow: 0 0 10px rgba(0, 255, 128, 0.6);
+}
+
+button,
+.submit-btn {
+  padding: 14px 20px;
+  background-color: #4CAF50;
+  color: white;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 12px rgba(0, 255, 128, 0.3);
+}
+
+button:hover,
+.submit-btn:hover {
+  background-color: #00e0a1;
+  box-shadow: 0 0 20px rgba(0, 255, 128, 0.6);
+  transform: scale(1.05);
+}
+
+@media (max-width: 600px) {
+  .admin-container {
+    max-width: 90%;
+    margin-top: 100px;
+  }
+
+  .page-title {
+    font-size: 1.4rem;
+  }
+
+  .home-button {
+    padding: 8px 16px;
+  }
 }
