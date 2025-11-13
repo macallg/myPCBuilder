@@ -22,7 +22,9 @@
     window.location.href = "{{ url_for('admin_part_submissions') }}";
   });
 
-
+  document.getElementById('addPartsBtn').addEventListener('click', () => {
+    window.location.href = "{{ url_for('admin_add_part') }}";
+  });
 </script>
 
 

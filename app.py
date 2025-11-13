@@ -338,7 +338,60 @@ def deny_submission(table, part_id):
     flash("Submission denied.")
     return redirect(url_for('admin_part_submissions'))
 
+@app.route('/admin_dashboard/admin_add_part', methods=['GET', 'POST'])
+def admin_add_part():
+    if 'username' not in session or not session.get('is_admin', False):
+        flash("You must be an admin to view this page.")
+        return redirect('/login')
 
+    part_fields = {
+        "case_fans": ["name", "price", "size", "color", "rpm_min", "rpm_max",
+                      "airflow_min", "airflow_max", "noise_min", "noise_max", "pwm"],
+        "cases": ["name", "price", "type", "color", "psu", "side_panel",
+                  "external_volume", "internal_35_bays"],
+        "cpucoolers": ["name", "price", "rpm_min", "rpm_max", "noise_level",
+                       "color", "size"],
+        "cpus": ["name", "price", "core_count", "core_clock", "boost_clock",
+                 "microarchitecture", "tdp", "graphics"],
+        "gpus": ["name", "price", "chipset", "memory", "core_clock", "boost_clock",
+                 "color", "length"],
+        "internalharddrives": ["name", "price", "capacity", "price_per_gb", "type",
+                               "cache", "form_factor", "interface"],
+        "memory": ["name", "price", "speed_type", "speed_value", "modules_count",
+                   "modules_size", "price_per_gb", "color", "first_word_latency",
+                   "cas_latency"],
+        "motherboards": ["name", "price", "socket", "form_factor", "max_memory",
+                         "memory_slots", "color"],
+        "powersupplies": ["name", "price", "type", "efficiency", "wattage",
+                          "modular", "color"]
+    }
+
+    if request.method == 'POST':
+        part_type = request.form.get('part_type')
+        if part_type not in part_fields:
+            flash("Invalid part type selected.")
+            return redirect(url_for('admin_add_part'))
+
+        conn = get_db_connection_credential()
+        try:
+            field_values = [request.form.get(field) for field in part_fields[part_type]]
+            columns = ', '.join(f'`{col}`' for col in part_fields[part_type])
+            placeholders = ', '.join(['%s'] * len(part_fields[part_type]))
+            sql = f"INSERT INTO {part_type} ({columns}) VALUES ({placeholders})"
+
+            with conn.cursor() as cursor:
+                cursor.execute(sql, field_values)
+                conn.commit()
+
+            flash(f"{part_type} successfully added to the database.")
+            return redirect(url_for('admin_add_part'))
+        except Exception as e:
+            print("[ERROR] Admin add part:", e)
+            flash("An error occurred while adding the part. Check console for details.")
+        finally:
+            conn.close()
+
+    return render_template('admin_add_part.html', part_fields=part_fields)
 
 @app.route('/submit_part', methods=['GET', 'POST'])
 def submit_part():

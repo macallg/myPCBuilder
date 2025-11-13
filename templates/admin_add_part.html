@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block head %}
+  <title>Add Part | MyPCBuilder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_add_part.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="top-nav">
+    <a href="{{ url_for('admin_dashboard') }}" class="home-button">Back to Dashboard</a>
+    <h1 class="page-title">Add New Part</h1>
+</div>
+
+<div class="submit-part-container admin-container">
+    <form id="partForm" method="POST" action="{{ url_for('admin_add_part') }}">
+        <label for="part_type">Select Part Type:</label>
+        <select id="part_type" name="part_type" required>
+            <option value="">-- Choose a Part Type --</option>
+            {% for type in part_fields.keys() %}
+                <option value="{{ type }}">{{ type.replace('_', ' ').title() }}</option>
+            {% endfor %}
+        </select>
+
+        <!-- Dynamic fields will be inserted here -->
+        <div id="form-fields"></div>
+
+        <button type="submit" id="submitButton" style="display:none;">Add Part</button>
+    </form>
+</div>
+
+<!-- Pass fields dictionary to JS -->
+<script>
+  const partFields = JSON.parse('{{ part_fields | tojson | safe }}');
+</script>
+
+<script src="{{ url_for('static', filename='js/admin_add_part.js') }}"></script>
+{% endblock %}
