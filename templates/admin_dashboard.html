@@ -16,4 +16,14 @@
   <button class="admin-btn" id="partSubmissionsBtn">Part Submissions</button>
   <button class="admin-btn" id="addPartsBtn">Add Parts</button>
 </div>
+
+<script>
+  document.getElementById('partSubmissionsBtn').addEventListener('click', () => {
+    window.location.href = "{{ url_for('admin_part_submissions') }}";
+  });
+
+
+</script>
+
+
 {% endblock %}

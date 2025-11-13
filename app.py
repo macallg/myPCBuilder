@@ -243,6 +243,103 @@ def toggle_admin(user_id):
     conn.close()
     return redirect(url_for('admin_users'))
 
+@app.route('/admin_part_submissions')
+def admin_part_submissions():
+    if 'username' not in session or not session.get('is_admin', False):
+        flash("You must be an admin to view this page.")
+        return redirect('/login')
+
+    conn = get_db_connection_search()
+    cursor = conn.cursor()
+
+    pending_parts = []
+    pending_tables = [
+        'pending_cpus',
+        'pending_gpus',
+        'pending_motherboards',
+        'pending_powersupplies',
+        'pending_cases',
+        'pending_memory',
+        'pending_storages'
+    ]
+
+    for table in pending_tables:
+        try:
+            cursor.execute(f"""
+                SELECT p.*, u.username AS submitted_by, '{table.replace("pending_", "").capitalize()}' AS category, '{table}' AS source_table
+                FROM {table} p
+                JOIN app_users u ON p.user_id = u.id
+                WHERE p.status='pending'
+            """)
+            rows = cursor.fetchall()
+            pending_parts.extend(rows)
+        except Exception as e:
+            print(f"[DEBUG] Could not fetch from {table}: {e}")
+
+    conn.close()
+    return render_template('admin_part_submissions.html', pending_parts=pending_parts)
+
+@app.route('/admin_dashboard/approve_submission/<table>/<int:part_id>', methods=['POST'])
+def approve_submission(table, part_id):
+    if not session.get('is_admin'):
+        flash("Access denied.")
+        return redirect(url_for('home'))
+
+    conn = get_db_connection_credential()
+    cursor = conn.cursor(pymysql.cursors.DictCursor)
+
+    try:
+        # Get the part info
+        cursor.execute(f"SELECT * FROM {table} WHERE id = %s", (part_id,))
+        part = cursor.fetchone()
+        if not part:
+            flash("Submission not found.")
+            return redirect(url_for('admin_part_submissions'))
+
+        # Build target table name (strip "pending_")
+        real_table = table.replace("pending_", "")
+
+        # Remove fields that shouldn't be inserted into real table
+        part.pop('id', None)
+        part.pop('status', None)
+        part.pop('user_id', None)
+
+        # Insert into real table
+        columns = ', '.join(part.keys())
+        placeholders = ', '.join(['%s'] * len(part))
+        sql = f"INSERT INTO {real_table} ({columns}) VALUES ({placeholders})"
+        cursor.execute(sql, tuple(part.values()))
+
+        # Mark submission as approved
+        cursor.execute(f"UPDATE {table} SET status = 'approved' WHERE id = %s", (part_id,))
+
+        conn.commit()
+        flash("Submission approved and added to main database.")
+    except Exception as e:
+        print("[ERROR] Approving submission:", e)
+        flash("Error approving submission.")
+    finally:
+        conn.close()
+
+    return redirect(url_for('admin_part_submissions'))
+
+@app.route('/admin_dashboard/deny_submission/<table>/<int:part_id>', methods=['POST'])
+def deny_submission(table, part_id):
+    if not session.get('is_admin'):
+        flash("Access denied.")
+        return redirect(url_for('home'))
+
+    conn = get_db_connection_credential()
+    with conn.cursor() as cursor:
+        cursor.execute(f"UPDATE {table} SET status = 'denied' WHERE id = %s", (part_id,))
+        conn.commit()
+    conn.close()
+
+    flash("Submission denied.")
+    return redirect(url_for('admin_part_submissions'))
+
+
+
 @app.route('/submit_part', methods=['GET', 'POST'])
 def submit_part():
     # Require sign-in

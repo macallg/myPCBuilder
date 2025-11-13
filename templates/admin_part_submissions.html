@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block head %}
+<title>Pending Part Submissions | MyPCBuilder</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_part_submissions.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="top-nav">
+  <a href="{{ url_for('admin_dashboard') }}" class="home-button">Back</a>
+  <h1 class="page-title">Pending Part Submissions</h1>
+</div>
+
+<div class="content-wrapper">
+    {% if pending_parts %}
+      <table class="submissions-table">
+      <thead>
+        <tr>
+          <th>Part Name</th>
+          <th>Category</th>
+          <th>Submitted By</th>
+          <th>Table</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+<tbody>
+  {% for part in pending_parts %}
+  <tr class="summary-row">
+    <td>{{ part.name or 'Unknown' }}</td>
+    <td>{{ part.category or 'N/A' }}</td>
+    <td>{{ part.submitted_by or 'N/A' }}</td>
+    <td>{{ part.source_table }}</td>
+    <td>
+  <form method="POST" action="{{ url_for('approve_submission', table=part.source_table, part_id=part.id) }}" style="display:inline;">
+    <button type="submit" class="approve-btn">Approve</button>
+  </form>
+  <form method="POST" action="{{ url_for('deny_submission', table=part.source_table, part_id=part.id) }}" style="display:inline;">
+    <button type="submit" class="deny-btn">Reject</button>
+  </form>
+      <button class="toggle-details-btn">View Details</button>
+    </td>
+  </tr>
+  <tr class="details-row" style="display:none;">
+    <td colspan="5">
+      <div class="details-box">
+        <pre>{{ part | tojson(indent=2) }}</pre>
+      </div>
+    </td>
+  </tr>
+  {% endfor %}
+</tbody>
+    </table>
+  {% else %}
+    <p>No pending submissions found.</p>
+  {% endif %}
+</div>
+
+<script>
+document.querySelectorAll('.toggle-details-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const detailsRow = btn.closest('tr').nextElementSibling;
+    const isVisible = detailsRow.style.display === 'table-row';
+    detailsRow.style.display = isVisible ? 'none' : 'table-row';
+    btn.textContent = isVisible ? 'View Details' : 'Hide Details';
+  });
+});
+</script>
+
+{% endblock %}
