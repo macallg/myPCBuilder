@@ -664,7 +664,7 @@ def my_build():
         return redirect('/login')
     
     user_name = session['username']
-    build_id = request.args.get('build_number')    
+    build_id = request.args.get('build_id')    
     conn_cred = None
     conn_search = None
     build_data = {}
@@ -703,7 +703,7 @@ def my_build():
             LEFT JOIN powersupplies pow ON b.powersupply_id=pow.id 
             WHERE b.user_id = %s AND b.build_number = %s
             """
-            cursor.execute(sql_build, (user_id, build_number))
+            cursor.execute(sql_build, (user_id, build_id))
             build_data = cursor.fetchone() or {}
             
             # If no build row found, keep build_data as {}
@@ -778,7 +778,7 @@ def my_build():
         if conn_search:
             conn_search.close()
 
-    return render_template('my_build.html', build_data=build_data, current_build_id=str(build_number))
+    return render_template('my_build.html', build_data=build_data, current_build_id=str(build_id))
 
 @app.route('/post_build_to_feed', methods=['POST'])
 def post_build_to_feed():
@@ -849,66 +849,30 @@ def post_build_to_feed():
             
 @app.route('/update_build_name', methods=['POST'])
 def update_build_name():
-    
-    if 'username' not in session:
-        return redirect('/login')
+    build_id = request.form.get("build_id")
+    new_name = request.form.get("new_name").strip()
+    user_name = session['username']
 
-    build_number = request.form.get("build_number")
-    new_name = request.form.get("new_name", "").strip()
-    username = session['username']
-    
-    
 
-    conn_cred = None
-    conn_search = None
-    
+    if not new_name:
+        flash("Build name cannot be empty.")
+        return redirect(request.referrer)
     try:
-        conn_cred = get_db_connection_search()
-        with conn_cred.cursor() as cursor:
-            cursor.execute("SELECT id FROM app_users WHERE username = %s", (username,))
-            row = cursor.fetchone()
-            
-            if not row:
-                return redirect(url_for('my_build', build_number=build_number))
-            
-            user_id = row['id']
-        
-        conn_search = get_db_connection_search()
-        with conn_search.cursor() as cursor:
-            sql = """
-                SELECT build_id, build_name FROM builds 
-                WHERE build_number = %s AND user_id = %s
-            """
-            
-            cursor.execute(sql, (build_number, user_id))
-            existing_build = cursor.fetchone()
-            
-            if not existing_build:
-                return redirect(url_for('my_build', build_number=build_number))
-            
-        
-        with conn_cred.cursor() as cursor:
-            sql = """
+        conn = get_db_connection_credential()
+        with conn.cursor() as cursor:
+            cursor.execute("""
                 UPDATE builds
                 SET build_name = %s
                 WHERE build_number = %s AND user_id = %s
-            """
-            
-            cursor.execute(sql, (new_name, build_number, user_id))
-            rows_affected = cursor.rowcount
-            
-            conn_cred.commit()
-            
-    except Exception as e:
-        print(f"\n❌ EXCEPTION: {type(e).__name__}: {str(e)}")
-        import traceback
-        traceback.print_exc()
-    finally:
-        if conn_cred:
-            conn_cred.close()
-        if conn_search:
-            conn_search.close()
+            """, (new_name, build_number, user_id))
+            conn.commit()
 
-    
-    
-    return redirect(url_for('my_build', build_number=build_number))
+            conn.commit()
+    except Exception as e:
+        print("Build fetch error:", e)
+    finally:
+        if conn:
+            conn.close()
+        
+
+    return redirect(request.referrer)
