@@ -59,24 +59,28 @@
                     <td>{{ post.gpu_name }} | Chipset: {{ post.gpu_chipset }} | Memory: {{ post.gpu_memory }} GB</td>
                 </tr>
                 {% endif %}
-                {% if post.memory_name %}
+                
+                {% for mem in post.memory_list %}
                 <tr>
                     <td>Memory</td>
-                    <td>{{ post.memory_name }} | Modules: {{ post.memory_modules }} | Size per module: {{ post.memory_size }} GB</td>
+                    <td>{{ mem.name }} | Modules: {{ mem.modules_count }} | Size per module: {{ mem.modules_size }} GB | Qty: {{ mem.quantity }}</td>
                 </tr>
-                {% endif %}
-                {% if post.hdd_name %}
+                {% endfor %}
+
+                {% for hdd in post.hdd_list %}
                 <tr>
                     <td>Storage</td>
-                    <td>{{ post.hdd_name }} | Capacity: {{ post.hdd_capacity }} GB</td>
+                    <td>{{ hdd.name }} | Capacity: {{ hdd.capacity }} GB | Qty: {{ hdd.quantity }}</td>
                 </tr>
-                {% endif %}
-                {% if post.fan_name %}
+                {% endfor %}
+                
+                {% for fan in post.fan_list %}
                 <tr>
-                    <td>Case Fans</td>
-                    <td>{{ post.fan_name }} | Size: {{ post.fan_size }} mm</td>
+                    <td>Case Fan</td>
+                    <td>{{ fan.name }} | Size: {{ fan.size }} mm | Qty: {{ fan.quantity }}</td>
                 </tr>
-                {% endif %}
+                {% endfor %}
+                
                 {% if post.psu_name %}
                 <tr>
                     <td>PSU</td>

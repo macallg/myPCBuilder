@@ -2,6 +2,7 @@ from flask import Flask, render_template, redirect, request, session, flash, get
 from flask_bcrypt import Bcrypt
 import pymysql
 import os
+import json
 
 
 app=Flask(__name__)
@@ -357,14 +358,12 @@ def feed():
                         f.created_at,
                         u.username,
                         b.build_name,
+                        b.internalharddrive_id, b.memory_id, b.case_fan_id,
                         c.name AS case_name, c.type AS case_type,
                         m.name AS motherboard_name, m.socket AS motherboard_socket,
                         cpu.name AS cpu_name, cpu.core_count AS cpu_cores, cpu.core_clock AS core_clock,
                         cooler.name AS cpucooler_name, cooler.size AS cpucooler_size,
                         gpu.name AS gpu_name, gpu.chipset AS gpu_chipset, gpu.memory AS gpu_memory,
-                        mem.name AS memory_name, mem.modules_count AS memory_modules, mem.modules_size AS memory_size,
-                        hdd.name AS hdd_name, hdd.capacity AS hdd_capacity,
-                        fan.name AS fan_name, fan.size AS fan_size,
                         psu.name AS psu_name, psu.wattage AS psu_wattage
                         FROM feed_posts f
                         JOIN app_users u ON f.user_id = u.id
@@ -374,13 +373,35 @@ def feed():
                         LEFT JOIN cpus cpu ON b.cpu_id = cpu.id
                         LEFT JOIN cpucoolers cooler ON b.cpucooler_id = cooler.id
                         LEFT JOIN gpus gpu ON b.gpu_id = gpu.id
-                        LEFT JOIN memory mem ON b.memory_id = mem.id
-                        LEFT JOIN internalharddrives hdd ON b.internalharddrive_id = hdd.id
-                        LEFT JOIN case_fans fan ON b.case_fan_id = fan.id
                         LEFT JOIN powersupplies psu ON b.powersupply_id = psu.id
                         ORDER BY f.created_at DESC
                         """)
-        posts = cursor.fetchall()
+        feed_rows = cursor.fetchall()
+
+        for row in feed_rows:
+            post = dict(row)
+            for col, table, list_key in [
+                ("memory_id", "memory", "memory_list"),
+                ("internalharddrive_id", "internalharddrives", "hdd_list"),
+                ("case_fan_id", "case_fans", "fan_list")
+            ]:
+                raw = post.get(col)
+                post[list_key] = []
+                if raw:
+                    try:
+                        ids = raw if isinstance(raw, dict) else json.loads(raw)
+                        for pid_str, qty in ids.items():
+                            pid = int(pid_str)
+                            qty = int(qty)
+                            cursor.execute(f"SELECT * FROM {table} WHERE id = %s", (pid,))
+                            row_data = cursor.fetchone()
+                            if row_data:
+                                row_dict = dict(row_data)
+                                row_dict["quantity"] = qty
+                                post[list_key].append(row_dict)
+                    except Exception as e:
+                        print(f"[ERROR] Failed to expand {col}: {e}")
+            posts.append(post)
 
     except Exception as e:
         print(f"[ERROR] Failed to fetch feed posts: {e}")
@@ -405,6 +426,8 @@ def my_build():
     build_id = request.args.get('build_id')    
     conn_cred = None
     conn_search = None
+    build_data = {}
+    total_price = 0
     
     try:
         # First, get user ID using credential connection
@@ -423,30 +446,89 @@ def my_build():
             sql_build = """
             SELECT 
                 b.build_name,
-                cf.name as case_fan_name, cf.price as case_fan_price,
+                b.internalharddrive_id, b.memory_id, b.case_fan_id,
                 c.name as case_name, c.price as case_price,
                 cpc.name as cpucooler_name, cpc.price as cpucooler_price,
                 cpu.name as cpu_name, cpu.price as cpu_price,
                 gpu.name as gpu_name, gpu.price as gpu_price,
-                ih.name as harddrive_name, ih.price as harddrive_price,
-                mem.name as memory_name, mem.price as memory_price,
                 mot.name as motherboard_name, mot.price as motherboard_price,
                 pow.name as powersupply_name, pow.price as powersupply_price
             FROM builds b 
-            LEFT JOIN case_fans cf ON b.case_fan_id=cf.id 
             LEFT JOIN cases c ON b.case_id=c.id 
             LEFT JOIN cpucoolers cpc ON b.cpucooler_id=cpc.id 
             LEFT JOIN cpus cpu ON b.cpu_id=cpu.id 
             LEFT JOIN gpus gpu ON b.gpu_id=gpu.id 
-            LEFT JOIN internalharddrives ih ON b.internalharddrive_id=ih.id 
-            LEFT JOIN memory mem ON b.memory_id=mem.id 
             LEFT JOIN motherboards mot ON b.motherboard_id=mot.id 
             LEFT JOIN powersupplies pow ON b.powersupply_id=pow.id 
             WHERE b.user_id = %s AND b.build_number = %s
             """
             cursor.execute(sql_build, (user_id, build_id))
-            build_data = cursor.fetchone()
+            build_data = cursor.fetchone() or {}
             
+            # If no build row found, keep build_data as {}
+            if not build_data:
+                build_data = {}
+            else:
+                json_columns = [
+                    ("internalharddrive_id", "internalharddrive", "internalharddrives"),
+                    ("memory_id", "memory", "memory"),
+                    ("case_fan_id", "case_fan", "case_fans")
+                ]
+
+                
+                def num(x):
+                    try:
+                        return float(x or 0)
+                    except Exception:
+                        return 0.0
+
+                single_parts_total = (
+                    num(build_data.get("case_price")) +
+                    num(build_data.get("cpucooler_price")) +
+                    num(build_data.get("cpu_price")) +
+                    num(build_data.get("gpu_price")) +
+                    num(build_data.get("motherboard_price")) +
+                    num(build_data.get("powersupply_price"))
+                )
+
+                json_aggregate_total = 0.0
+
+                for col_name, short_name, table in json_columns:
+                    raw = build_data.get(col_name)  # this is a JSON string in DB now
+                    list_key = f"{short_name}_list"
+                    total_key = f"{short_name}_total"
+                    build_data[list_key] = []
+                    build_data[total_key] = 0.0
+
+                    if raw:
+                        try:
+                            ids = raw if isinstance(raw, dict) else json.loads(raw)
+                            subtotal = 0.0
+                            for pid_str, qty in ids.items():
+                                pid = int(pid_str)
+                                q = int(qty)
+                                cursor.execute(f"SELECT name, price FROM {table} WHERE id = %s", (pid,))
+                                row = cursor.fetchone()
+                                if row:
+                                    unit_price = num(row.get("price"))
+                                    part_sub = unit_price * q
+                                    build_data[list_key].append({
+                                        "id": pid,
+                                        "name": row.get("name"),
+                                        "quantity": q,
+                                        "unit_price": unit_price,
+                                        "subtotal": part_sub
+                                    })
+                                    subtotal += part_sub
+                            build_data[total_key] = round(subtotal, 2)
+                            json_aggregate_total += subtotal
+                        except Exception as e:
+                            print(f"Error parsing JSON column {col_name}: {e}")
+                            build_data[list_key] = []
+                            build_data[total_key] = 0.0
+                
+
+                build_data["grand_total"] = round(single_parts_total + json_aggregate_total, 2)
     except Exception as e:
         print("Build fetch error:", e)
     finally:
@@ -454,6 +536,7 @@ def my_build():
             conn_cred.close()
         if conn_search:
             conn_search.close()
+
     return render_template('my_build.html', build_data=build_data, current_build_id=str(build_id))
 
 @app.route('/post_build_to_feed', methods=['POST'])

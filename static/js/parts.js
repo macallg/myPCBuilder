@@ -114,13 +114,7 @@ async function performSearch() {
           
           //Handles including the TB or GB for the drives capacity
           if (key === "capacity") {
-            let size = item[key];
-            if (size >= 1000) {
-            value = `${value / 1000} TB`;
-            }
-            else {
-            value = `${value} GB`;
-            }
+            value = `${value} GB`
           }
           if (key === "size" && !isNaN(value)) {
             value = `${value} mm`;
@@ -181,13 +175,13 @@ function attachSaveListeners() {
         const sameId = buildParts.find(p => p.id === partId && p.category === category);
         if (sameId) {
           sameId.quantity = (sameId.quantity || 1) + 1;
-        } else {
+        } 
+        else {
           buildParts.push({
             id: partId,
             category: category,
             name: btn.dataset.name,
             chipset: btn.dataset.chipset,
-            // normalise price to a Number (strip currency if present)
             price: Number(String(btn.dataset.price).replace(/[^0-9.]/g, "")) || 0,
             interface: btn.dataset.interface,
             capacity: btn.dataset.capacity,
@@ -195,7 +189,8 @@ function attachSaveListeners() {
             quantity: 1
           });
         }
-      } else {
+      } 
+      else {
         // Single-instance category and none exists yet — add it
         buildParts.push({
           id: partId,

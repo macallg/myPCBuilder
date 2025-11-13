@@ -65,68 +65,95 @@
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td>Case Fan</td>
-                <td>{{ build_data.case_fan_name or 'N/A' }}</td>
-                <td class="price-col">${{ "%.2f"|format(build_data.case_fan_price|float) }}</td>
-            </tr>
-            <tr>
-                <td>Case</td>
-                <td>{{ build_data.case_name or 'N/A' }}</td>
-                <td class="price-col">${{ "%.2f"|format(build_data.case_price|float) }}</td>
-            </tr>
-            <tr>
-                <td>CPU Cooler</td>
-                <td>{{ build_data.cpucooler_name or 'N/A' }}</td>
-                <td class="price-col">${{ "%.2f"|format(build_data.cpucooler_price|float) }}</td>
-            </tr>
-            <tr>
-                <td>CPU</td>
-                <td>{{ build_data.cpu_name or 'N/A' }}</td>
-                <td class="price-col">${{ "%.2f"|format(build_data.cpu_price|float) }}</td>
-            </tr>
-            <tr>
-                <td>GPU</td>
-                <td>{{ build_data.gpu_name or 'N/A' }}</td>
-                <td class="price-col">${{ "%.2f"|format(build_data.gpu_price|float) }}</td>
-            </tr>
-            <tr>
-                <td>Internal Hard Drive</td>
-                <td>{{ build_data.harddrive_name or 'N/A' }}</td>
-                <td class="price-col">${{ "%.2f"|format(build_data.harddrive_price|float) }}</td>
-            </tr>
-            <tr>
-                <td>Memory</td>
-                <td>{{ build_data.memory_name or 'N/A' }}</td>
-                <td class="price-col">${{ "%.2f"|format(build_data.memory_price|float) }}</td>
-            </tr>
-            <tr>
-                <td>Motherboard</td>
-                <td>{{ build_data.motherboard_name or 'N/A' }}</td>
-                <td class="price-col">${{ "%.2f"|format(build_data.motherboard_price|float) }}</td>
-            </tr>
-            <tr>
-                <td>Power Supply</td>
-                <td>{{ build_data.powersupply_name or 'N/A' }}</td>
-                <td class="price-col">${{ "%.2f"|format(build_data.powersupply_price|float) }}</td>
-            </tr>
-            <tr class="total-row">
-                <td colspan="2">Total Price</td>
-                <td class="price-col">
-                    ${{ "%.2f"|format(
-                        (build_data.case_fan_price|float) +
-                        (build_data.case_price|float) +
-                        (build_data.cpucooler_price|float) +
-                        (build_data.cpu_price|float) +
-                        (build_data.gpu_price|float) +
-                        (build_data.harddrive_price|float) +
-                        (build_data.memory_price|float) +
-                        (build_data.motherboard_price|float) +
-                        (build_data.powersupply_price|float)
-                    ) }}
-                </td>
-            </tr>
-        </tbody>
+    <!-- Case Fans -->
+    {% if build_data.case_fan_list %}
+        {% for fan in build_data.case_fan_list %}
+        <tr>
+            <td>Case Fan</td>
+            <td>{{ fan.name }} Qty x{{ fan.quantity }}</td>
+            <td class="price-col">${{ "%.2f"|format(fan.subtotal) }}</td>
+        </tr>
+        {% endfor %}
+    {% else %}
+        <tr>
+            <td>Case Fan</td>
+            <td>N/A</td>
+            <td class="price-col">$0.00</td>
+        </tr>
+    {% endif %}
+
+    <!-- Internal Hard Drives -->
+    {% if build_data.internalharddrive_list %}
+        {% for drive in build_data.internalharddrive_list %}
+        <tr>
+            <td>Internal Hard Drive</td>
+            <td>{{ drive.name }} Qty x{{ drive.quantity }}</td>
+            <td class="price-col">${{ "%.2f"|format(drive.subtotal) }}</td>
+        </tr>
+        {% endfor %}
+    {% else %}
+        <tr>
+            <td>Internal Hard Drive</td>
+            <td>N/A</td>
+            <td class="price-col">$0.00</td>
+        </tr>
+    {% endif %}
+
+    <!-- Memory -->
+    {% if build_data.memory_list %}
+        {% for mem in build_data.memory_list %}
+        <tr>
+            <td>Memory</td>
+            <td>{{ mem.name }} Qty x{{ mem.quantity }}</td>
+            <td class="price-col">${{ "%.2f"|format(mem.subtotal) }}</td>
+        </tr>
+        {% endfor %}
+    {% else %}
+        <tr>
+            <td>Memory</td>
+            <td>N/A</td>
+            <td class="price-col">$0.00</td>
+        </tr>
+    {% endif %}
+
+    <!-- The rest of the single-item components stay the same -->
+    <tr>
+        <td>Case</td>
+        <td>{{ build_data.case_name or 'N/A' }}</td>
+        <td class="price-col">${{ "%.2f"|format(build_data.case_price|float) }}</td>
+    </tr>
+    <tr>
+        <td>CPU Cooler</td>
+        <td>{{ build_data.cpucooler_name or 'N/A' }}</td>
+        <td class="price-col">${{ "%.2f"|format(build_data.cpucooler_price|float) }}</td>
+    </tr>
+    <tr>
+        <td>CPU</td>
+        <td>{{ build_data.cpu_name or 'N/A' }}</td>
+        <td class="price-col">${{ "%.2f"|format(build_data.cpu_price|float) }}</td>
+    </tr>
+    <tr>
+        <td>GPU</td>
+        <td>{{ build_data.gpu_name or 'N/A' }}</td>
+        <td class="price-col">${{ "%.2f"|format(build_data.gpu_price|float) }}</td>
+    </tr>
+    <tr>
+        <td>Motherboard</td>
+        <td>{{ build_data.motherboard_name or 'N/A' }}</td>
+        <td class="price-col">${{ "%.2f"|format(build_data.motherboard_price|float) }}</td>
+    </tr>
+    <tr>
+        <td>Power Supply</td>
+        <td>{{ build_data.powersupply_name or 'N/A' }}</td>
+        <td class="price-col">${{ "%.2f"|format(build_data.powersupply_price|float) }}</td>
+    </tr>
+
+    <!-- Total -->
+    <tr class="total-row">
+        <td colspan="2">Total Price</td>
+        <td class="price-col">${{ "%.2f"|format(build_data.grand_total|float) }}</td>
+    </tr>
+</tbody>
     </table>
     {% else %}
     <div class="no-data-message">
