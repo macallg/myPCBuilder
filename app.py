@@ -280,6 +280,89 @@ def admin_part_submissions():
     conn.close()
     return render_template('admin_part_submissions.html', pending_parts=pending_parts)
 
+@app.route("/check_session")
+def check_session():
+    return jsonify({"signed_in": "username" in session})
+
+
+## HANDLES SAVING BUILDS MADE ON PARTS PAGE
+@app.route('/save_build', methods=['POST'])
+def save_build():
+    if 'username' not in session:
+        return jsonify({"success": False, "message": "You must be logged in to save builds."}), 403
+    
+    data = request.get_json()
+    if not data:
+        return jsonify({"success": False, "message": "No build data found"}), 400
+    
+    build_name = data.get("build_name")
+    overwrite_id = data.get("overwrite_id")
+    build_data = data.get("build_data", {})
+
+    if not build_name:
+        return jsonify({"success": False, "message": "Build name is required"}), 400
+    
+    username = session["username"]
+    cred_conn = get_db_connection_credential()
+    build_conn = get_db_connection_search()
+    
+    try:
+        with cred_conn.cursor() as cred_cursor:
+            cred_cursor.execute("SELECT id FROM app_users WHERE username = %s", (username,))
+            user = cred_cursor.fetchone()
+            if not user:
+                return jsonify({"success": False, "message": "User not found."}), 404
+            
+            user_id = user["id"]
+        with build_conn.cursor() as cursor:
+            cursor.execute("SELECT COUNT(*) AS count FROM builds WHERE user_id = %s", (user_id,))
+            count = cursor.fetchone()["count"]
+            if count >= 3 and not overwrite_id:
+                return jsonify({"success": False, "message": "All 3 build slots are full. Choose one to overwrite",
+                                 "require_overwrite": True}), 200
+            
+            single_qty_columns = ["case_id", "cpucooler_id", "cpu_id", "gpu_id", "motherboard_id", "powersupply_id"]
+            json_columns = ["memory_id", "internalharddrive_id", "case_fan_id"]
+            build_insert = {k: build_data.get(k) for k in single_qty_columns}
+
+            for key in json_columns:
+                val = build_data.get(key)
+                if isinstance(val, dict):
+                    build_insert[key] = json.dumps(val)
+                
+                else:
+                    build_insert[key] = val
+
+            if overwrite_id:
+                sql = f"""
+                        UPDATE builds
+                        SET build_name = %s, {', '.join(f'{k} = %s' for k in build_insert.keys())}
+                        WHERE user_id = %s AND build_number = %s
+                        """
+                
+                id_params = [build_name] + list(build_insert.values()) + [user_id, overwrite_id]
+                cursor.execute(sql, id_params)
+            
+            else:
+                next_build_num = count + 1
+                sql = f"""
+                        INSERT into builds (
+                        user_id, build_number, build_name, {', '.join(build_insert.keys())})
+                        VALUES (%s, %s, %s, {', '.join(['%s'] * len(build_insert))})
+                        """
+                cursor.execute(sql, [user_id, next_build_num, build_name] + list(build_insert.values()))
+
+        build_conn.commit()
+        return jsonify({"success": True, "message": "Build saved successfully."}), 200
+        
+    except Exception as e:
+        print("[Error] Saving build:", e)
+        return jsonify({"success": False, "message": "Error saving build"}), 500
+    
+    finally:
+        cred_conn.close()
+        build_conn.close()
+
 @app.route('/admin_dashboard/approve_submission/<table>/<int:part_id>', methods=['POST'])
 def approve_submission(table, part_id):
     if not session.get('is_admin'):
@@ -688,6 +771,7 @@ def my_build():
             SELECT 
                 b.build_name,
                 b.internalharddrive_id, b.memory_id, b.case_fan_id,
+                b.powersupply_id,
                 c.name as case_name, c.price as case_price,
                 cpc.name as cpucooler_name, cpc.price as cpucooler_price,
                 cpu.name as cpu_name, cpu.price as cpu_price,
