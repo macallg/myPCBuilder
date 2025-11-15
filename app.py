@@ -578,11 +578,19 @@ def search():
     """
     q = request.args.get("q", "").strip().lower()
     category = request.args.get("category", "all")
+    page = int(request.args.get("page", 1))
+    page = max(1, min(page, 20))  # cap at 20 pages
+    RESULTS_PER_PAGE = 15
 
     print(f"[DEBUG] Search query: '{q}', Category: '{category}'")
 
     if q == "":
-        return jsonify([])
+        return jsonify({
+        "results": [],
+        "page": 1,
+        "total_results": 0,
+        "total_pages": 1
+    })
 
     if len(q) > 200:
         return jsonify([]), 400
@@ -635,7 +643,6 @@ def search():
             SELECT id, {name_col} AS name, price{select_extra_cols}, '{table}' AS category
             FROM {table}
             WHERE {conditions}
-            LIMIT 15
             """
 
             like_terms = [f"%{term.replace(' ', '')}%" for term in terms for _ in all_search_cols]
@@ -656,12 +663,25 @@ def search():
         return jsonify([]), 500
 
     finally:
-        if cursor:
+        if 'cursor' in locals() and cursor:
             cursor.close()
-        if conn:
+        if 'conn' in locals() and conn:
             conn.close()
 
-    return jsonify(all_results)
+
+    
+    start = (page - 1) * RESULTS_PER_PAGE
+    end = start + RESULTS_PER_PAGE
+    paged_results = all_results[start:end]
+
+    total_pages = min(20, (len(all_results) + RESULTS_PER_PAGE - 1) // RESULTS_PER_PAGE)
+
+    return jsonify({
+        "results": paged_results,
+        "page": page,
+        "total_results": len(all_results),
+        "total_pages": total_pages
+    })
 
 
 #TBD
