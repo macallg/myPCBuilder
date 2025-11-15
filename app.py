@@ -890,6 +890,62 @@ def my_build():
         build_data=build_data,
         current_build_number=str(build_number)
     )
+@app.route('/delete_build', methods=['POST'])
+def delete_build():
+    if 'username' not in session:
+        return redirect('/login')
+    
+    build_number = request.form.get("build_number")
+    username = session['username']
+    
+    conn_cred = None
+    conn_search = None
+    
+    try:
+        conn_cred = get_db_connection_credential()
+        with conn_cred.cursor() as cursor:
+            cursor.execute("SELECT id FROM app_users WHERE username = %s", (username,))
+            row = cursor.fetchone()
+            
+            if not row:
+                return redirect(url_for('my_build', build_number=1))
+            
+            user_id = row['id']
+        
+        conn_search = get_db_connection_search()
+        with conn_search.cursor() as cursor:
+            cursor.execute("""
+                SELECT build_id FROM builds 
+                WHERE build_number = %s AND user_id = %s
+            """, (build_number, user_id))
+            
+            existing_build = cursor.fetchone()
+            
+            if not existing_build:
+                return redirect(url_for('my_build', build_number=1))
+        
+        with conn_cred.cursor() as cursor:
+            cursor.execute("""
+                DELETE FROM builds
+                WHERE build_number = %s AND user_id = %s
+            """, (build_number, user_id))
+            
+            conn_cred.commit()
+            
+        flash(f"Build #{build_number} has been deleted successfully.")
+        
+    except Exception as e:
+        print(f"Error deleting build: {e}")
+        import traceback
+        traceback.print_exc()
+    
+    finally:
+        if conn_cred:
+            conn_cred.close()
+        if conn_search:
+            conn_search.close()
+    
+    return redirect(url_for('my_build', build_number=1))
 
 @app.route('/post_build_to_feed', methods=['POST'])
 def post_build_to_feed():

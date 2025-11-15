@@ -55,6 +55,15 @@
     </a>
 </div>
 
+<div style="margin-top: 40px;">
+    {% if build_data %}
+    <form action="{{ url_for('delete_build') }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this build? This action cannot be undone.');">
+        <input type="hidden" name="build_number" value="{{ current_build_number }}">
+        <button type="submit" class="delete-build-btn">🗑️ Delete Build</button>
+    </form>
+    {% endif %}
+</div>
+
 <div class="build-container">
     <!-- Build Data Table -->
     {% if build_data %}
