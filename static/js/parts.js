@@ -32,7 +32,7 @@ function formatValue(key, value) {
   if (value == null) return "—";
   switch (key) {
     case "price": return `$${parseFloat(value).toFixed(2)}`;
-    case "capacity": return value > 1000 ? `${value / 1000}TB` : `${value}GB`;
+    case "capacity": return `${value} GB`;
     case "size": return `${value} mm`;
     case "core_clock": return value >= 1000 ? `${(value / 1000).toFixed(2)} GHz` : `${value} MHz`;
     case "modules_size": case "memory": return `${value} GB`;
@@ -75,7 +75,7 @@ function createBuildPart(btn) {
     category: btn.dataset.category,
     name: btn.dataset.name,
     chipset: btn.dataset.chipset,
-    price: Number(String(btn.dataset.price).replace(/[^0-9.]/g, "")) || 0,
+    price: btn.dataset.price === "0" ? null : Number(btn.dataset.price),
     interface: btn.dataset.interface,
     capacity: btn.dataset.capacity,
     type: btn.dataset.type,
@@ -192,12 +192,15 @@ function updateBuildList() {
     const li = document.createElement("li");
     const label = CATEGORY_LABELS[part.category] || part.category;
     const qty = part.quantity || 1;
-    let unitPrice = Number(String(part.price).replace(/[^0-9.]/g, "")) || 0;
-    const lineTotal = unitPrice * qty;
+    let unitPrice = part.price === null ? null : Number(part.price);
+    let lineTotal = unitPrice === null ? null : unitPrice * qty;
     const description = getPartDescription(part);
 
     li.innerHTML = `
-      <span class="part-info">${description} - $${lineTotal.toFixed(2)}</span>
+      <span class="part-info">
+      ${description} - ${lineTotal === null ? "Unknown price" : "$" + lineTotal.toFixed(2)}
+      </span>
+
       ${MULTI_ALLOWED.includes(part.category)
         ? `<span class ="part-actions">
             <button class = "decrease-btn">-</button>
@@ -238,7 +241,7 @@ function updateBuildList() {
     });
 
     buildList.appendChild(li);
-    total += lineTotal;
+    if (lineTotal !== null) total += lineTotal;
   });
 
   const buildData = {};

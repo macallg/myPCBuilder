@@ -231,6 +231,7 @@ def toggle_ban(user_id):
     conn = get_db_connection_credential()
     with conn.cursor() as cursor:
         cursor.execute("UPDATE app_users SET banned = NOT banned WHERE id = %s", (user_id,))
+        cursor.execute("DELETE FROM feed_posts WHERE user_id = %s", (user_id,))
         conn.commit()
     conn.close()
     return redirect(url_for('admin_users'))
@@ -334,6 +335,22 @@ def save_build():
                     build_insert[key] = val
 
             if overwrite_id:
+                cursor.execute("""
+                                SELECT build_id
+                                FROM builds
+                                WHERE user_id = %s AND build_number = %s
+                                """, (user_id, overwrite_id))
+                existing = cursor.fetchone()
+
+                if existing:
+                    old_build_id = existing["build_id"]
+
+                    cursor.execute("""
+                                   DELETE FROM feed_posts
+                                   WHERE user_id = %s AND build_id = %s
+                                   """, (user_id, old_build_id))
+                    
+
                 sql = f"""
                         UPDATE builds
                         SET build_name = %s, {', '.join(f'{k} = %s' for k in build_insert.keys())}
@@ -342,7 +359,6 @@ def save_build():
                 
                 id_params = [build_name] + list(build_insert.values()) + [user_id, overwrite_id]
                 cursor.execute(sql, id_params)
-            
             else:
                 next_build_num = count + 1
                 sql = f"""
@@ -918,7 +934,6 @@ def post_build_to_feed():
                                VALUES (%s, %s, %s, NOW())""", (user_id, build_id, caption))
                 search_conn.commit()
 
-            flash("Build successfully posted to the feed!")
             return redirect(url_for('feed'))
         
     except Exception as e:
