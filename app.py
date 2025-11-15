@@ -763,50 +763,50 @@ def my_build():
         return redirect('/login')
     
     user_name = session['username']
-    build_id = request.args.get('build_id')    
+    build_number = request.args.get('build_number')
+
+    if not build_number:
+        return redirect(url_for('my_build', build_number=1))
     conn_cred = None
     conn_search = None
     build_data = {}
     total_price = 0
     
     try:
-        # First, get user ID using credential connection
         conn_cred = get_db_connection_credential()
         with conn_cred.cursor() as cursor:
             sql_user_id = "SELECT id FROM app_users WHERE username = %s"
             cursor.execute(sql_user_id, (user_name,))
             user_result = cursor.fetchone()
-            
-            
             user_id = user_result['id']
         
-        # Now get build data using search connection (has SELECT permissions)
         conn_search = get_db_connection_search()
         with conn_search.cursor() as cursor:
             sql_build = """
             SELECT 
                 b.build_name,
-                b.internalharddrive_id, b.memory_id, b.case_fan_id,
+                b.internalharddrive_id,
+                b.memory_id,
+                b.case_fan_id,
                 b.powersupply_id,
-                c.name as case_name, c.price as case_price,
-                cpc.name as cpucooler_name, cpc.price as cpucooler_price,
-                cpu.name as cpu_name, cpu.price as cpu_price,
-                gpu.name as gpu_name, gpu.price as gpu_price,
-                mot.name as motherboard_name, mot.price as motherboard_price,
-                pow.name as powersupply_name, pow.price as powersupply_price
+                c.name AS case_name, c.price AS case_price,
+                cpc.name AS cpucooler_name, cpc.price AS cpucooler_price,
+                cpu.name AS cpu_name, cpu.price AS cpu_price,
+                gpu.name AS gpu_name, gpu.price AS gpu_price,
+                mot.name AS motherboard_name, mot.price AS motherboard_price,
+                pow.name AS powersupply_name, pow.price AS powersupply_price
             FROM builds b 
-            LEFT JOIN cases c ON b.case_id=c.id 
-            LEFT JOIN cpucoolers cpc ON b.cpucooler_id=cpc.id 
-            LEFT JOIN cpus cpu ON b.cpu_id=cpu.id 
-            LEFT JOIN gpus gpu ON b.gpu_id=gpu.id 
-            LEFT JOIN motherboards mot ON b.motherboard_id=mot.id 
-            LEFT JOIN powersupplies pow ON b.powersupply_id=pow.id 
+            LEFT JOIN cases c ON b.case_id = c.id 
+            LEFT JOIN cpucoolers cpc ON b.cpucooler_id = cpc.id 
+            LEFT JOIN cpus cpu ON b.cpu_id = cpu.id 
+            LEFT JOIN gpus gpu ON b.gpu_id = gpu.id 
+            LEFT JOIN motherboards mot ON b.motherboard_id = mot.id 
+            LEFT JOIN powersupplies pow ON b.powersupply_id = pow.id 
             WHERE b.user_id = %s AND b.build_number = %s
             """
-            cursor.execute(sql_build, (user_id, build_id))
+            cursor.execute(sql_build, (user_id, build_number))
             build_data = cursor.fetchone() or {}
             
-            # If no build row found, keep build_data as {}
             if not build_data:
                 build_data = {}
             else:
@@ -816,7 +816,6 @@ def my_build():
                     ("case_fan_id", "case_fan", "case_fans")
                 ]
 
-                
                 def num(x):
                     try:
                         return float(x or 0)
@@ -835,7 +834,7 @@ def my_build():
                 json_aggregate_total = 0.0
 
                 for col_name, short_name, table in json_columns:
-                    raw = build_data.get(col_name)  # this is a JSON string in DB now
+                    raw = build_data.get(col_name)
                     list_key = f"{short_name}_list"
                     total_key = f"{short_name}_total"
                     build_data[list_key] = []
@@ -845,40 +844,52 @@ def my_build():
                         try:
                             ids = raw if isinstance(raw, dict) else json.loads(raw)
                             subtotal = 0.0
+
                             for pid_str, qty in ids.items():
                                 pid = int(pid_str)
                                 q = int(qty)
+
                                 cursor.execute(f"SELECT name, price FROM {table} WHERE id = %s", (pid,))
                                 row = cursor.fetchone()
+
                                 if row:
                                     unit_price = num(row.get("price"))
-                                    part_sub = unit_price * q
+                                    part_total = unit_price * q
+
                                     build_data[list_key].append({
                                         "id": pid,
                                         "name": row.get("name"),
                                         "quantity": q,
                                         "unit_price": unit_price,
-                                        "subtotal": part_sub
+                                        "subtotal": part_total
                                     })
-                                    subtotal += part_sub
+
+                                    subtotal += part_total
+
                             build_data[total_key] = round(subtotal, 2)
                             json_aggregate_total += subtotal
+
                         except Exception as e:
-                            print(f"Error parsing JSON column {col_name}: {e}")
+                            print(f"JSON parse error for {col_name}: {e}")
                             build_data[list_key] = []
                             build_data[total_key] = 0.0
-                
 
                 build_data["grand_total"] = round(single_parts_total + json_aggregate_total, 2)
+
     except Exception as e:
         print("Build fetch error:", e)
+
     finally:
         if conn_cred:
             conn_cred.close()
         if conn_search:
             conn_search.close()
 
-    return render_template('my_build.html', build_data=build_data, current_build_id=str(build_id))
+    return render_template(
+        'my_build.html',
+        build_data=build_data,
+        current_build_number=str(build_number)
+    )
 
 @app.route('/post_build_to_feed', methods=['POST'])
 def post_build_to_feed():
@@ -948,30 +959,63 @@ def post_build_to_feed():
             
 @app.route('/update_build_name', methods=['POST'])
 def update_build_name():
-    build_id = request.form.get("build_id")
-    new_name = request.form.get("new_name").strip()
-    user_name = session['username']
+    
+    if 'username' not in session:
+        return redirect('/login')
 
+    build_number = request.form.get("build_number")
+    new_name = request.form.get("new_name", "").strip()
+    username = session['username']
 
     if not new_name:
         flash("Build name cannot be empty.")
-        return redirect(request.referrer)
+        return redirect(url_for('my_build', build_number=build_number))
+
+    conn_cred = None
+    conn_search = None
+    
     try:
-        conn = get_db_connection_credential()
-        with conn.cursor() as cursor:
-            cursor.execute("""
+        conn_cred = get_db_connection_credential()
+        with conn_cred.cursor() as cursor:
+            cursor.execute("SELECT id FROM app_users WHERE username = %s", (username,))
+            row = cursor.fetchone()
+            
+            if not row:
+                return redirect(url_for('my_build', build_number=build_number))
+            
+            user_id = row['id']
+        
+        conn_search = get_db_connection_search()
+        with conn_search.cursor() as cursor:
+            sql = """
+                SELECT build_id, build_name FROM builds 
+                WHERE build_number = %s AND user_id = %s
+            """
+            
+            cursor.execute(sql, (build_number, user_id))
+            existing_build = cursor.fetchone()
+            
+            if not existing_build:
+                return redirect(url_for('my_build', build_number=build_number))
+        
+        with conn_cred.cursor() as cursor:
+            sql = """
                 UPDATE builds
                 SET build_name = %s
                 WHERE build_number = %s AND user_id = %s
-            """, (new_name, build_number, user_id))
-            conn.commit()
-
-            conn.commit()
+            """
+            
+            cursor.execute(sql, (new_name, build_number, user_id))
+            conn_cred.commit()
+            
     except Exception as e:
-        print("Build fetch error:", e)
+        print(f"Error updating build name: {e}")
+        import traceback
+        traceback.print_exc()
     finally:
-        if conn:
-            conn.close()
-        
+        if conn_cred:
+            conn_cred.close()
+        if conn_search:
+            conn_search.close()
 
-    return redirect(request.referrer)
+    return redirect(url_for('my_build', build_number=build_number))
