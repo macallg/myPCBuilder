@@ -486,3 +486,33 @@ p {
   background-color: #555;
   color: white;
 }
+
+.delete-build-btn {
+  padding: 14px 28px;
+  border: 2px solid rgba(255, 75, 75, 0.4);
+  background-color: rgba(255, 75, 75, 0.15);
+  color: #ff6b6b;
+  cursor: pointer;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 10px rgba(255, 75, 75, 0.2);
+  min-width: 130px;
+  backdrop-filter: blur(10px);
+  width: 100%;
+}
+
+.delete-build-btn:hover {
+  background-color: rgba(244, 67, 54, 0.9);
+  border-color: #f44336;
+  color: white;
+  transform: translateX(8px);
+  box-shadow: 0 0 20px rgba(244, 67, 54, 0.5);
+}
+
+@media (max-width: 1200px) {
+  .delete-build-btn:hover {
+    transform: translateY(-3px);
+  }
+}

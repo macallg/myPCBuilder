@@ -37,17 +37,16 @@ const CATEGORY_LABELS = {
 };
 
 function formatValue(key, value) {
-    if (value == null) return "—";
-    switch (key) {
-        case "price": return `$${parseFloat(value).toFixed(2)}`;
-        case "capacity": return value > 1000 ? `${value / 1000}TB` : `${value}GB`;
-        case "size": return `${value} mm`;
-        case "core_clock": return value >= 1000 ? `${(value / 1000).toFixed(2)} GHz` : `${value} MHz`;
-        case "modules_size":
-        case "memory": return `${value} GB`;
-        case "wattage": return `${value} W`;
-        default: return value;
-    }
+  if (value == null) return "—";
+  switch (key) {
+    case "price": return `$${parseFloat(value).toFixed(2)}`;
+    case "capacity": return value > 1000 ? `${value / 1000}TB` : `${value}GB`;
+    case "size": return `${value} mm`;
+    case "core_clock": return value >= 1000 ? `${(value / 1000).toFixed(2)} GHz` : `${value} MHz`;
+    case "modules_size": case "memory": return `${value} GB`;
+    case "wattage": return `${value} W`;
+    default: return value;
+  }
 }
 
 function orderColumns(keys) {
@@ -75,17 +74,17 @@ function orderColumns(keys) {
 }
 
 function createBuildPart(btn) {
-    return {
-        id: btn.dataset.id,
-        category: btn.dataset.category,
-        name: btn.dataset.name,
-        chipset: btn.dataset.chipset,
-        price: Number(String(btn.dataset.price).replace(/[^0-9.]/g, "")) || 0,
-        interface: btn.dataset.interface,
-        capacity: btn.dataset.capacity,
-        type: btn.dataset.type,
-        quantity: 1
-    };
+  return {
+    id: btn.dataset.id,
+    category: btn.dataset.category,
+    name: btn.dataset.name,
+    chipset: btn.dataset.chipset,
+    price: Number(String(btn.dataset.price).replace(/[^0-9.]/g, "")) || 0,
+    interface: btn.dataset.interface,
+    capacity: btn.dataset.capacity,
+    type: btn.dataset.type,
+    quantity: 1
+  };
 }
 
 function getPartDescription(part) {
@@ -228,25 +227,25 @@ function updateBuildList() {
     buildList.innerHTML = "";
     let total = 0;
 
-    buildParts.forEach(part => {
-        const li = document.createElement("li");
-        const qty = part.quantity || 1;
-        const unitPrice = Number(part.price) || 0;
-        const lineTotal = qty * unitPrice;
+  buildParts.forEach(part => {
+    const li = document.createElement("li");
+    const label = CATEGORY_LABELS[part.category] || part.category;
+    const qty = part.quantity || 1;
+    let unitPrice = Number(String(part.price).replace(/[^0-9.]/g, "")) || 0;
+    const lineTotal = unitPrice * qty;
+    const description = getPartDescription(part);
 
-        li.innerHTML = `
-            <span class="part-info">${getPartDescription(part)} - $${lineTotal.toFixed(2)}</span>
-            ${
-                MULTI_ALLOWED.includes(part.category)
-                    ? `<span class="part-actions">
-                        <button class="decrease-btn">-</button>
-                        <span class="quantity">${qty}</span>
-                        <button class="increase-btn">+</button>
-                        <button class="remove-btn">Remove</button>
-                       </span>`
-                    : `<button class="remove-btn">Remove</button>`
-            }
-        `;
+    li.innerHTML = `
+      <span class="part-info">${description} - $${lineTotal.toFixed(2)}</span>
+      ${MULTI_ALLOWED.includes(part.category)
+        ? `<span class ="part-actions">
+            <button class = "decrease-btn">-</button>
+            <span class="quantity">${qty}</span>
+            <button class="increase-btn">+</button>
+            <button class="remove-btn">Remove</button>
+           </span>`
+        : `<button class="remove-btn">Remove</button>`
+      }`;
 
         if (MULTI_ALLOWED.includes(part.category)) {
             li.querySelector(".increase-btn").addEventListener("click", () => {
@@ -268,9 +267,9 @@ function updateBuildList() {
             updateBuildList();
         });
 
-        buildList.appendChild(li);
-        total += lineTotal;
-    });
+    buildList.appendChild(li);
+    total += lineTotal;
+  });
 
     totalPriceElement.textContent = `$${total.toFixed(2)}`;
 }
