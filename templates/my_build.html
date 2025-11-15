@@ -1,35 +1,38 @@
 {% extends 'base.html' %}
 {% block head %}
-<title>My Build {{ current_build_id }}</title>
+<title>My Build {{ current_build_number }}</title>
 <meta charset="UTF-8">
 <meta name="description" content="Users can choose their own builds">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-
 {% endblock %}
 
 {% block body %}
 
 <div class="top-nav">
     <a href="{{ url_for('home') }}" class="home-button">Home</a>
-    <h1 class="page-title">{{ build_data.build_name if build_data.build_name else "My Build #" ~ current_build_id }} </h1>
+    <h1 class="page-title">{{ build_data.build_name if build_data.build_name else "My Build #" ~ current_build_number }} </h1>
 </div>
+
 <div class="top-right-controls">
     <button class="edit-build-btn" onclick="openEditNamePopup()">
         ✏️ Edit Name
     </button>
 </div>
+
+<!-- Edit Name Popup -->
 <div id="editNamePopup" class="popup">
     <div class="popup-content">
         <h2>Edit Build Name</h2>
         <form action="/update_build_name" method="POST">
-            <input type="hidden" name="build_id" value="{{ build_id }}">
+            <input type="hidden" name="build_number" value="{{ current_build_number }}">
             <input type="text" name="new_name" placeholder="New build name" required>
             <button type="submit">Save</button>
             <button type="button" onclick="closeEditNamePopup()">Cancel</button>
         </form>
     </div>
 </div>
+
 <script>
     function openEditNamePopup() {
         document.getElementById("editNamePopup").style.display = "flex";
@@ -37,19 +40,18 @@
     function closeEditNamePopup() {
         document.getElementById("editNamePopup").style.display = "none";
     }
-    </script>
-    
+</script>
 
 <!-- Left-side build buttons -->
 <div class="left-build-buttons">
-    <a href="{{ url_for('my_build', build_id=1) }}">
-        <button id="001" {% if current_build_id == '1' %}class="active"{% endif %}>Build 1</button>
+    <a href="{{ url_for('my_build', build_number=1) }}">
+        <button id="001" {% if current_build_number == '1' %}class="active"{% endif %}>Build 1</button>
     </a>
-    <a href="{{ url_for('my_build', build_id=2) }}">
-        <button id="002" {% if current_build_id == '2' %}class="active"{% endif %}>Build 2</button>
+    <a href="{{ url_for('my_build', build_number=2) }}">
+        <button id="002" {% if current_build_number == '2' %}class="active"{% endif %}>Build 2</button>
     </a>
-    <a href="{{ url_for('my_build', build_id=3) }}">
-        <button id="003" {% if current_build_id == '3' %}class="active"{% endif %}>Build 3</button>
+    <a href="{{ url_for('my_build', build_number=3) }}">
+        <button id="003" {% if current_build_number == '3' %}class="active"{% endif %}>Build 3</button>
     </a>
 </div>
 
@@ -65,106 +67,118 @@
             </tr>
         </thead>
         <tbody>
-    <!-- Case Fans -->
-    {% if build_data.case_fan_list %}
-        {% for fan in build_data.case_fan_list %}
-        <tr>
-            <td>Case Fan</td>
-            <td>{{ fan.name }} Qty x{{ fan.quantity }}</td>
-            <td class="price-col">${{ "%.2f"|format(fan.subtotal) }}</td>
-        </tr>
-        {% endfor %}
-    {% else %}
-        <tr>
-            <td>Case Fan</td>
-            <td>N/A</td>
-            <td class="price-col">$0.00</td>
-        </tr>
-    {% endif %}
+            <!-- Case Fans (Multi-quantity support) -->
+            {% if build_data.case_fan_list %}
+                {% for fan in build_data.case_fan_list %}
+                <tr>
+                    <td>Case Fan</td>
+                    <td>{{ fan.name }} (Qty: {{ fan.quantity }})</td>
+                    <td class="price-col">${{ "%.2f"|format(fan.subtotal) }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td>Case Fan</td>
+                    <td>N/A</td>
+                    <td class="price-col">$0.00</td>
+                </tr>
+            {% endif %}
 
-    <!-- Internal Hard Drives -->
-    {% if build_data.internalharddrive_list %}
-        {% for drive in build_data.internalharddrive_list %}
-        <tr>
-            <td>Internal Hard Drive</td>
-            <td>{{ drive.name }} Qty x{{ drive.quantity }}</td>
-            <td class="price-col">${{ "%.2f"|format(drive.subtotal) }}</td>
-        </tr>
-        {% endfor %}
-    {% else %}
-        <tr>
-            <td>Internal Hard Drive</td>
-            <td>N/A</td>
-            <td class="price-col">$0.00</td>
-        </tr>
-    {% endif %}
+            <!-- Internal Hard Drives (Multi-quantity support) -->
+            {% if build_data.internalharddrive_list %}
+                {% for drive in build_data.internalharddrive_list %}
+                <tr>
+                    <td>Internal Hard Drive</td>
+                    <td>{{ drive.name }} (Qty: {{ drive.quantity }})</td>
+                    <td class="price-col">${{ "%.2f"|format(drive.subtotal) }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td>Internal Hard Drive</td>
+                    <td>N/A</td>
+                    <td class="price-col">$0.00</td>
+                </tr>
+            {% endif %}
 
-    <!-- Memory -->
-    {% if build_data.memory_list %}
-        {% for mem in build_data.memory_list %}
-        <tr>
-            <td>Memory</td>
-            <td>{{ mem.name }} Qty x{{ mem.quantity }}</td>
-            <td class="price-col">${{ "%.2f"|format(mem.subtotal) }}</td>
-        </tr>
-        {% endfor %}
-    {% else %}
-        <tr>
-            <td>Memory</td>
-            <td>N/A</td>
-            <td class="price-col">$0.00</td>
-        </tr>
-    {% endif %}
+            <!-- Memory (Multi-quantity support) -->
+            {% if build_data.memory_list %}
+                {% for mem in build_data.memory_list %}
+                <tr>
+                    <td>Memory</td>
+                    <td>{{ mem.name }} (Qty: {{ mem.quantity }})</td>
+                    <td class="price-col">${{ "%.2f"|format(mem.subtotal) }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td>Memory</td>
+                    <td>N/A</td>
+                    <td class="price-col">$0.00</td>
+                </tr>
+            {% endif %}
 
-    <!-- The rest of the single-item components stay the same -->
-    <tr>
-        <td>Case</td>
-        <td>{{ build_data.case_name or 'N/A' }}</td>
-        <td class="price-col">${{ "%.2f"|format(build_data.case_price|float) }}</td>
-    </tr>
-    <tr>
-        <td>CPU Cooler</td>
-        <td>{{ build_data.cpucooler_name or 'N/A' }}</td>
-        <td class="price-col">${{ "%.2f"|format(build_data.cpucooler_price|float) }}</td>
-    </tr>
-    <tr>
-        <td>CPU</td>
-        <td>{{ build_data.cpu_name or 'N/A' }}</td>
-        <td class="price-col">${{ "%.2f"|format(build_data.cpu_price|float) }}</td>
-    </tr>
-    <tr>
-        <td>GPU</td>
-        <td>{{ build_data.gpu_name or 'N/A' }}</td>
-        <td class="price-col">${{ "%.2f"|format(build_data.gpu_price|float) }}</td>
-    </tr>
-    <tr>
-        <td>Motherboard</td>
-        <td>{{ build_data.motherboard_name or 'N/A' }}</td>
-        <td class="price-col">${{ "%.2f"|format(build_data.motherboard_price|float) }}</td>
-    </tr>
-    <tr>
-        <td>Power Supply</td>
-        <td>{{ build_data.powersupply_name or 'N/A' }}</td>
-        <td class="price-col">${{ "%.2f"|format(build_data.powersupply_price|float) }}</td>
-    </tr>
+            <!-- Case -->
+            <tr>
+                <td>Case</td>
+                <td>{{ build_data.case_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.case_price|default(0)|float) }}</td>
+            </tr>
 
-    <!-- Total -->
-    <tr class="total-row">
-        <td colspan="2">Total Price</td>
-        <td class="price-col">${{ "%.2f"|format(build_data.grand_total|float) }}</td>
-    </tr>
-</tbody>
+            <!-- CPU Cooler -->
+            <tr>
+                <td>CPU Cooler</td>
+                <td>{{ build_data.cpucooler_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.cpucooler_price|default(0)|float) }}</td>
+            </tr>
+
+            <!-- CPU -->
+            <tr>
+                <td>CPU</td>
+                <td>{{ build_data.cpu_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.cpu_price|default(0)|float) }}</td>
+            </tr>
+
+            <!-- GPU -->
+            <tr>
+                <td>GPU</td>
+                <td>{{ build_data.gpu_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.gpu_price|default(0)|float) }}</td>
+            </tr>
+
+            <!-- Motherboard -->
+            <tr>
+                <td>Motherboard</td>
+                <td>{{ build_data.motherboard_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.motherboard_price|default(0)|float) }}</td>
+            </tr>
+
+            <!-- Power Supply -->
+            <tr>
+                <td>Power Supply</td>
+                <td>{{ build_data.powersupply_name or 'N/A' }}</td>
+                <td class="price-col">${{ "%.2f"|format(build_data.powersupply_price|default(0)|float) }}</td>
+            </tr>
+
+            <!-- Total -->
+            <tr class="total-row">
+                <td colspan="2"><strong>Total Price</strong></td>
+                <td class="price-col"><strong>${{ "%.2f"|format(build_data.grand_total|default(0)|float) }}</strong></td>
+            </tr>
+        </tbody>
     </table>
     {% else %}
     <div class="no-data-message">
-        <h3>No build data found for Build #{{ current_build_id }}</h3>
+        <h3>No build data found for Build #{{ current_build_number }}</h3>
         <p>This build hasn't been created yet. Visit the <a href="{{ url_for('parts') }}">Parts page</a> to start building!</p>
     </div>
     {% endif %}
+
+    <!-- Post to Feed Section -->
     {% if build_data %}
-    <div class = "post-build-section">
-        <form id ="postBuildForm" action="{{ url_for('post_build_to_feed') }}" method="POST">
-            <input type="hidden" name="build_number" value="{{ current_build_id }}">
+    <div class="post-build-section">
+        <form id="postBuildForm" action="{{ url_for('post_build_to_feed') }}" method="POST">
+            <input type="hidden" name="build_number" value="{{ current_build_number }}">
             <label for="caption" class="caption-label">Caption your build: </label>
             <textarea id="caption" name="caption" maxlength="100" placeholder="Write a short caption for your post" required></textarea>
             <button type="submit" class="post-build-button">Post to Feed</button>
