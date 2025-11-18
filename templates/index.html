@@ -34,10 +34,10 @@
       <div class="account">
       <!--three buttons to sign-in and log-out or register for a account
       also links to pictures with the words on them-->
-    {% if current_user %}
-      <p>Welcome, {{ current_user }}!</p>
-      <a href="{{ url_for('logout') }}" class="buttons">Logout</a>
-    {% else %}
+      {% if current_user %}
+        <p class="welcome-text">Welcome, {{ current_user }}!</p>
+        <a href="{{ url_for('logout') }}" class="buttons">Logout</a>
+      {% else %}
     <a href="{{ url_for('login') }}">
       <button>Sign In</button>
     </a>

@@ -90,9 +90,17 @@ header h1 {
 .account {
   display: flex;
   justify-content: center;
+  align-items: center;
   flex-wrap: wrap;
   gap: 25px;
   margin-top: 25px;
+}
+
+.account a {
+    color: #fff;
+    font-weight: bold;
+    font-size: 1.2rem;
+    text-decoration: none;
 }
 
 .builds button,
@@ -123,6 +131,15 @@ header h1 {
 p {
   font-size: 1.1rem;
   margin-bottom: 15px;
+}
+
+.welcome-text {
+    margin: 0;                 
+    padding: 0;                
+    font-size: 1.2rem;         
+    font-weight: bold;         
+    color: #fff;              
+    text-align: center;
 }
 
 /* --- Build page specific styles --- */
