@@ -359,14 +359,27 @@ def save_build():
                 
                 id_params = [build_name] + list(build_insert.values()) + [user_id, overwrite_id]
                 cursor.execute(sql, id_params)
-            else:
-                next_build_num = count + 1
-                sql = f"""
-                        INSERT into builds (
-                        user_id, build_number, build_name, {', '.join(build_insert.keys())})
-                        VALUES (%s, %s, %s, {', '.join(['%s'] * len(build_insert))})
-                        """
-                cursor.execute(sql, [user_id, next_build_num, build_name] + list(build_insert.values()))
+                build_conn.commit()
+                return jsonify({"success": True, "message": "Build overwritten successfully."}), 200
+            
+            cursor.execute("""
+                SELECT build_number FROM builds
+                WHERE user_id = %s
+                ORDER BY build_number
+            """, (user_id,))
+            existing_nums = [row["build_number"] for row in cursor.fetchall()]
+
+
+            for slot in (1, 2, 3):
+                if slot not in existing_nums:
+                    next_build_num = slot
+                    break
+            sql = f"""
+                INSERT into builds (
+                user_id, build_number, build_name, {', '.join(build_insert.keys())})
+                VALUES (%s, %s, %s, {', '.join(['%s'] * len(build_insert))})
+            """
+            cursor.execute(sql, [user_id, next_build_num, build_name] + list(build_insert.values()))
 
         build_conn.commit()
         return jsonify({"success": True, "message": "Build saved successfully."}), 200
