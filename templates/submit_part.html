@@ -7,7 +7,7 @@
 
 {% block body %}
 <div class="submit-part-container">
-  <a href="{{ url_for('parts') }}" class="home-button">← Back to Parts</a>
+  <a href="{{ url_for('parts') }}" class="backPartsBtn">← Back to Parts</a>
   <h2>Submit a New Part</h2>
 
   <form id="partForm" method="POST" action="{{ url_for('submit_part') }}">

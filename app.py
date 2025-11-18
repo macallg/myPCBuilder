@@ -389,8 +389,10 @@ def save_build():
         return jsonify({"success": False, "message": "Error saving build"}), 500
     
     finally:
-        cred_conn.close()
-        build_conn.close()
+        if cred_conn:
+            cred_conn.close()
+        if build_conn:
+            build_conn.close()
 
 @app.route('/admin_dashboard/approve_submission/<table>/<int:part_id>', methods=['POST'])
 def approve_submission(table, part_id):

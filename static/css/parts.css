@@ -210,6 +210,37 @@ button.save-btn.removed {
   background-color: #666;
 }
 
+#saveBuildBtn {
+  display: inline-block;
+  margin-top: 0.8rem;
+  background-color: darkgreen;
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+}
+
+.submit-part-btn {
+  position: absolute;
+  left: 20px;
+  padding: 10px 20px;
+  background-color: #fff;
+  color: #080710;
+  font-weight: bold;
+  text-decoration: none;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 10px rgba(255,255,255,0.15);
+}
+
+#saveBuildBtn:hover {
+  background-color: lightgreen;
+}
+
 #noResults {
   color: var(--text-light);
   margin-top: 2rem;
