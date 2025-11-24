@@ -15,7 +15,7 @@
 
 {% for post in posts %}
 <div class="feed-post">
-     <div class="post-header">
+    <div class="post-header">
         <h3>{{ post.username }}</h3>
         <p>{{ post.caption }}</p>
         <small>Build: {{ post.build_name }} | {{ post.created_at }}</small>
@@ -66,7 +66,7 @@
                     <td>{{ mem.name }} | Modules: {{ mem.modules_count }} | Size per module: {{ mem.modules_size }} GB | Qty: {{ mem.quantity }}</td>
                 </tr>
                 {% endfor %}
-
+                
                 {% for hdd in post.hdd_list %}
                 <tr>
                     <td>Storage</td>
@@ -90,6 +90,15 @@
             </tbody>
         </table>
     </div>
+    <div class="like-container">
+        <span 
+        class="like-btn {% if post.user_liked %}liked{% endif %}" 
+        data-post-id="{{ post.post_id }}"
+        >★</span>
+        
+        <span class="like-count">{{ post.like_count }}</span>
+    </div>
 </div>
 {% endfor %}
+<script src="{{ url_for('static', filename='js/feed.js') }}"></script>
 {% endblock %}

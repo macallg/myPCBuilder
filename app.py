@@ -715,7 +715,6 @@ def search():
     })
 
 
-#TBD
 @app.route('/feed')
 def feed():
     conn = None
@@ -776,6 +775,22 @@ def feed():
                                 post[list_key].append(row_dict)
                     except Exception as e:
                         print(f"[ERROR] Failed to expand {col}: {e}")
+
+            cursor.execute(
+                "SELECT COUNT(*) AS c FROM likes WHERE post_id=%s",
+                (post["post_id"],)
+            )
+            post["like_count"] = cursor.fetchone()["c"]
+
+            if "username" in session:
+                cursor.execute(
+                    "SELECT 1 FROM likes WHERE post_id=%s AND user_id=(SELECT id FROM app_users WHERE username=%s)",
+                    (post["post_id"], session["username"])
+                )
+                post["user_liked"] = cursor.fetchone() is not None
+            else:
+                post["user_liked"] = False
+
             posts.append(post)
 
     except Exception as e:
@@ -789,6 +804,59 @@ def feed():
             conn.close()
 
     return render_template('feed.html', posts=posts)
+
+@app.route('/toggle_like/<int:post_id>', methods=['POST'])
+def toggle_like(post_id):
+    if 'username' not in session:
+        return jsonify({"success": False, "message": "Not logged in"}), 403
+
+    conn = get_db_connection_credential()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("SELECT id FROM app_users WHERE username=%s", (session["username"],))
+        user = cursor.fetchone()
+        if not user:
+            return jsonify({"success": False}), 403
+
+        user_id = user["id"]
+
+        cursor.execute(
+            "SELECT like_id FROM likes WHERE post_id=%s AND user_id=%s",
+            (post_id, user_id)
+        )
+        existing = cursor.fetchone()
+
+        if existing:
+            cursor.execute("DELETE FROM likes WHERE like_id=%s", (existing["like_id"],))
+            liked = False
+        else:
+            cursor.execute(
+                "INSERT INTO likes (post_id, user_id) VALUES (%s, %s)",
+                (post_id, user_id)
+            )
+            liked = True
+
+        # get updated like count
+        cursor.execute("SELECT COUNT(*) AS c FROM likes WHERE post_id=%s", (post_id,))
+        count = cursor.fetchone()["c"]
+
+        conn.commit()
+
+        return jsonify({
+            "success": True,
+            "liked": liked,
+            "likes": count
+        })
+
+    except Exception as e:
+        print("[ERROR] toggle_like:", e)
+        return jsonify({"success": False}), 500
+
+    finally:
+        cursor.close()
+        conn.close()
+
 
 
 @app.route('/my_build')
