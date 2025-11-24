@@ -232,6 +232,7 @@ def toggle_ban(user_id):
     with conn.cursor() as cursor:
         cursor.execute("UPDATE app_users SET banned = NOT banned WHERE id = %s", (user_id,))
         cursor.execute("DELETE FROM feed_posts WHERE user_id = %s", (user_id,))
+        cursor.execute("DELETE FROM comments WHERE user_id = %s", (user_id))
         conn.commit()
     conn.close()
     return redirect(url_for('admin_users'))
@@ -781,6 +782,11 @@ def feed():
                 (post["post_id"],)
             )
             post["like_count"] = cursor.fetchone()["c"]
+            cursor.execute(
+                "SELECT COUNT(*) AS c FROM comments WHERE post_id=%s",
+                (post["post_id"],)
+            )
+            post["comment_count"] = cursor.fetchone()["c"]
 
             if "username" in session:
                 cursor.execute(
@@ -856,7 +862,105 @@ def toggle_like(post_id):
     finally:
         cursor.close()
         conn.close()
+        
 
+@app.route("/get_comments/<int:post_id>")
+def get_comments(post_id):
+    conn = get_db_connection_search()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT c.id, c.comment_text, c.created_at, u.username
+        FROM comments c
+        JOIN app_users u ON c.user_id = u.id
+        WHERE c.post_id=%s
+        ORDER BY c.created_at ASC
+    """, (post_id,))
+    comments = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return jsonify([dict(r) for r in comments])
+
+@app.route("/add_comment/<int:post_id>", methods=["POST"])
+def add_comment(post_id):
+    if "username" not in session:
+        return jsonify({"success": False, "message": "Not logged in"}), 403
+
+    data = request.get_json()
+    content = data.get("content", "").strip()
+    if not content:
+        return jsonify({"success": False, "message": "Empty comment"}), 400
+
+    conn = get_db_connection_credential()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT id FROM app_users WHERE username=%s", (session["username"],))
+    user = cursor.fetchone()
+
+    cursor.execute(
+        "INSERT INTO comments (post_id, user_id, comment_text) VALUES (%s, %s, %s)",
+        (post_id, user["id"], content)
+    )
+    conn.commit()
+
+    cursor.execute(
+        "SELECT COUNT(*) AS c FROM comments WHERE post_id=%s",
+        (post_id,)
+    )
+    count = cursor.fetchone()["c"]
+
+    cursor.close()
+    conn.close()
+
+    return jsonify({
+            "success": True,
+            "comments": count
+        })
+
+@app.route("/delete_comment/<int:comment_id>", methods=["POST"])
+def delete_comment(comment_id):
+    username = session.get("username")
+    is_admin = session.get("is_admin", False)
+
+    if not username:
+        return jsonify({"success": False}), 403
+
+    conn = get_db_connection_credential()
+    cursor = conn.cursor()
+
+    try:
+        # Fetch owner of the comment
+        cursor.execute("""
+            SELECT c.user_id, u.username 
+            FROM comments c 
+            JOIN app_users u ON c.user_id = u.id 
+            WHERE c.id = %s
+        """, (comment_id,))
+        comment = cursor.fetchone()
+
+        if not comment:
+            return jsonify({"success": False}), 404
+
+        comment_owner = comment["username"]
+        if not is_admin and comment_owner != username:
+            return jsonify({"success": False}), 403
+
+        cursor.execute("SELECT post_id, user_id FROM comments WHERE id=%s", (comment_id,))
+        comment = cursor.fetchone()
+
+        post_id = comment["post_id"]
+
+        cursor.execute("DELETE FROM comments WHERE id=%s", (comment_id,))
+        conn.commit()
+
+        cursor.execute("SELECT COUNT(*) AS c FROM comments WHERE post_id=%s", (post_id,))
+        new_count = cursor.fetchone()["c"]
+
+        return jsonify({"success": True, "count": new_count})
+
+
+    finally:
+        cursor.close()
+        conn.close()
 
 
 @app.route('/my_build')

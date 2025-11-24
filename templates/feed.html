@@ -1,5 +1,4 @@
 {% extends 'base.html' %}
-<!-- THIS IS TO BE FINISHED IN SPRINT 2-->
 {% block head %}
 <title>View Builds | MyPCBuilder</title>
 <meta charset="UTF-8">
@@ -12,93 +11,107 @@
     <a href="{{ url_for('home') }}" class="home-button">Home</a>
     <h1 class="page-title">MyPCBuilder Feed</h1>
 </div>
-
-{% for post in posts %}
-<div class="feed-post">
-    <div class="post-header">
-        <h3>{{ post.username }}</h3>
-        <p>{{ post.caption }}</p>
-        <small>Build: {{ post.build_name }} | {{ post.created_at }}</small>
+<div id="feed-container" data-username="{{ session.username|default('') }}"
+    data-admin="{{ session.is_admin }}">
+    {% for post in posts %}
+    <div class="feed-post">
+        <div class="post-header">
+            <h3>{{ post.username }}</h3>
+            <p>{{ post.caption }}</p>
+            <small>Build: {{ post.build_name }} | {{ post.created_at }}</small>
+        </div>
+        <div class ="feed-table-container">
+            <table class="feed-table">
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if post.case_name %}
+                    <tr>
+                        <td>Case</td>
+                        <td>{{ post.case_name }} | Type: {{ post.case_type }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if post.motherboard_name %}
+                    <tr>
+                        <td>Motherboard</td>
+                        <td>{{ post.motherboard_name }} | Socket: {{ post.motherboard_socket }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if post.cpu_name %}
+                    <tr>
+                        <td>CPU</td>
+                        <td>{{ post.cpu_name }} | Cores: {{ post.cpu_cores }} | Clock: {{ post.core_clock }} GHz</td>
+                    </tr>
+                    {% endif %}
+                    {% if post.cpucooler_name %}
+                    <tr>
+                        <td>CPU Cooler</td>
+                        <td>{{ post.cpucooler_name }} | Size: {{ post.cpucooler_size }} mm</td>
+                    </tr>
+                    {% endif %}
+                    {% if post.gpu_name %}
+                    <tr>
+                        <td>GPU</td>
+                        <td>{{ post.gpu_name }} | Chipset: {{ post.gpu_chipset }} | Memory: {{ post.gpu_memory }} GB</td>
+                    </tr>
+                    {% endif %}
+                    
+                    {% for mem in post.memory_list %}
+                    <tr>
+                        <td>Memory</td>
+                        <td>{{ mem.name }} | Modules: {{ mem.modules_count }} | Size per module: {{ mem.modules_size }} GB | Qty: {{ mem.quantity }}</td>
+                    </tr>
+                    {% endfor %}
+                    
+                    {% for hdd in post.hdd_list %}
+                    <tr>
+                        <td>Storage</td>
+                        <td>{{ hdd.name }} | Capacity: {{ hdd.capacity }} GB | Qty: {{ hdd.quantity }}</td>
+                    </tr>
+                    {% endfor %}
+                    
+                    {% for fan in post.fan_list %}
+                    <tr>
+                        <td>Case Fan</td>
+                        <td>{{ fan.name }} | Size: {{ fan.size }} mm | Qty: {{ fan.quantity }}</td>
+                    </tr>
+                    {% endfor %}
+                    
+                    {% if post.psu_name %}
+                    <tr>
+                        <td>PSU</td>
+                        <td>{{ post.psu_name }} | Wattage: {{ post.psu_wattage }} W</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        <div class="like-container">
+            <span 
+            class="like-btn {% if post.user_liked %}liked{% endif %}" 
+            data-post-id="{{ post.post_id }}">★</span>
+            
+            <span class="like-count">{{ post.like_count }}</span>
+            
+            <span class="comment-btn" data-post-id="{{ post.post_id }}">💭</span>
+            <span class="comment-count">{{ post.comment_count }}</span>
+        </div>
+        <div class="comments-section" id="comments-{{ post.post_id }}" style="display:none">
+            <div class="comments-list"></div>
+            
+            {% if session.username %}
+            <div class="comment-input">
+                <textarea placeholder="Write a comment" data-post-id="{{ post.post_id }}"></textarea>
+                <button class="submit-comment" data-post-id="{{ post.post_id }}">Post</button>
+            </div>
+            {% endif %}
+        </div>    
     </div>
-    <div class ="feed-table-container">
-        <table class="feed-table">
-            <thead>
-                <tr>
-                    <th>Component</th>
-                    <th>Details</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% if post.case_name %}
-                <tr>
-                    <td>Case</td>
-                    <td>{{ post.case_name }} | Type: {{ post.case_type }}</td>
-                </tr>
-                {% endif %}
-                {% if post.motherboard_name %}
-                <tr>
-                    <td>Motherboard</td>
-                    <td>{{ post.motherboard_name }} | Socket: {{ post.motherboard_socket }}</td>
-                </tr>
-                {% endif %}
-                {% if post.cpu_name %}
-                <tr>
-                    <td>CPU</td>
-                    <td>{{ post.cpu_name }} | Cores: {{ post.cpu_cores }} | Clock: {{ post.core_clock }} GHz</td>
-                </tr>
-                {% endif %}
-                {% if post.cpucooler_name %}
-                <tr>
-                    <td>CPU Cooler</td>
-                    <td>{{ post.cpucooler_name }} | Size: {{ post.cpucooler_size }} mm</td>
-                </tr>
-                {% endif %}
-                {% if post.gpu_name %}
-                <tr>
-                    <td>GPU</td>
-                    <td>{{ post.gpu_name }} | Chipset: {{ post.gpu_chipset }} | Memory: {{ post.gpu_memory }} GB</td>
-                </tr>
-                {% endif %}
-                
-                {% for mem in post.memory_list %}
-                <tr>
-                    <td>Memory</td>
-                    <td>{{ mem.name }} | Modules: {{ mem.modules_count }} | Size per module: {{ mem.modules_size }} GB | Qty: {{ mem.quantity }}</td>
-                </tr>
-                {% endfor %}
-                
-                {% for hdd in post.hdd_list %}
-                <tr>
-                    <td>Storage</td>
-                    <td>{{ hdd.name }} | Capacity: {{ hdd.capacity }} GB | Qty: {{ hdd.quantity }}</td>
-                </tr>
-                {% endfor %}
-                
-                {% for fan in post.fan_list %}
-                <tr>
-                    <td>Case Fan</td>
-                    <td>{{ fan.name }} | Size: {{ fan.size }} mm | Qty: {{ fan.quantity }}</td>
-                </tr>
-                {% endfor %}
-                
-                {% if post.psu_name %}
-                <tr>
-                    <td>PSU</td>
-                    <td>{{ post.psu_name }} | Wattage: {{ post.psu_wattage }} W</td>
-                </tr>
-                {% endif %}
-            </tbody>
-        </table>
-    </div>
-    <div class="like-container">
-        <span 
-        class="like-btn {% if post.user_liked %}liked{% endif %}" 
-        data-post-id="{{ post.post_id }}"
-        >★</span>
-        
-        <span class="like-count">{{ post.like_count }}</span>
-    </div>
+    {% endfor %}
 </div>
-{% endfor %}
 <script src="{{ url_for('static', filename='js/feed.js') }}"></script>
 {% endblock %}
