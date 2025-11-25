@@ -177,3 +177,76 @@ document.addEventListener("click", async (e) => {
     }
         
 });
+
+document.addEventListener("click", async (e) => {
+
+      if (e.target.classList.contains("copy-build-btn")) {
+        const postId = e.target.dataset.postId;
+
+        const res = await fetch(`/copy_build/${postId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({})
+        });
+
+        const data = await res.json();
+
+        if (res.status === 403) {
+            alert("You must be logged in.");
+            return;
+        }
+
+        // All 3 slots full - ask user to select overwrite slot
+        if (data.require_overwrite) {
+            const slot = prompt("All build slots are full.\nEnter slot number (1, 2, or 3) to overwrite:");
+            if (!slot || !["1","2","3"].includes(slot.trim())) return;
+
+            const second = await fetch(`/copy_build/${postId}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ overwrite_slot: Number(slot) })
+            });
+
+            const d2 = await second.json();
+
+            if (d2.success) {
+                alert("Build copied into overwritten slot!");
+            } else {
+                alert("Copy failed.");
+            }
+            return;
+        }
+
+        if (data.success) {
+            alert("Build copied to MyBuilds!");
+        } else {
+            alert("Failed to copy build.");
+        }
+    }
+
+    /* DELETE POST */
+    if (e.target.classList.contains("delete-post-btn")) {
+
+        if (!confirm("Delete this post?")) return;
+
+        const postId = e.target.dataset.postId;
+
+        const res = await fetch(`/delete_post/${postId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" }
+        });
+
+        if (res.status === 403) {
+            alert("You do not have permission to delete this post.");
+            return;
+        }
+
+        const data = await res.json();
+        if (data.success) {
+            e.target.closest(".feed-post").remove();
+        } else {
+            alert("Failed to delete post.");
+        }
+    }
+
+});

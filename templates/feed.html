@@ -90,7 +90,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="like-container">
+        <!--<div class="like-container">
             <span 
             class="like-btn {% if post.user_liked %}liked{% endif %}" 
             data-post-id="{{ post.post_id }}">★</span>
@@ -99,6 +99,29 @@
             
             <span class="comment-btn" data-post-id="{{ post.post_id }}">💭</span>
             <span class="comment-count">{{ post.comment_count }}</span>
+        </div>
+        -->
+        <div class="action-row">
+            <div class="left-actions like-container">
+                <span class="like-btn {% if post.user_liked %}liked{% endif %}" 
+                    data-post-id="{{ post.post_id }}">★
+                </span>
+            
+                <span class="like-count">{{ post.like_count }}</span>
+            
+                <span class="comment-btn" data-post-id="{{ post.post_id }}">💭</span>
+                <span class="comment-count">{{ post.comment_count }}</span>
+            </div>
+        
+            <div class="right-actions">
+                <!-- Copy build to MyBuilds -->
+                <button class="copy-build-btn" data-post-id="{{ post.post_id }}">Copy Build</button>
+            
+                <!-- Delete Post: only owner or admin -->
+                {% if session.username == post.username or session.is_admin %}
+                    <button class="delete-post-btn" data-post-id="{{ post.post_id }}">Delete</button>
+                {% endif %}
+            </div>
         </div>
         <div class="comments-section" id="comments-{{ post.post_id }}" style="display:none">
             <div class="comments-list"></div>

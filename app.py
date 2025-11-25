@@ -962,6 +962,162 @@ def delete_comment(comment_id):
         cursor.close()
         conn.close()
 
+@app.route("/copy_build/<int:post_id>", methods=["POST"])
+def copy_build(post_id):
+    if "username" not in session:
+        return jsonify({"success": False, "message": "Not logged in"}), 403
+
+    # Two DBs: user creds + build DB
+    cred_conn = get_db_connection_credential()
+    build_conn = get_db_connection_search()
+
+    try:
+        # Lookup user ID
+        with cred_conn.cursor() as cred_cursor:
+            cred_cursor.execute("SELECT id FROM app_users WHERE username=%s", (session["username"],))
+            row = cred_cursor.fetchone()
+            if not row:
+                return jsonify({"success": False, "message": "User not found"}), 403
+            user_id = row["id"]
+
+        with build_conn.cursor() as cursor:
+
+            # Fetch the original build_id from feed_posts
+            cursor.execute("SELECT build_id FROM feed_posts WHERE post_id=%s", (post_id,))
+            src = cursor.fetchone()
+            if not src:
+                return jsonify({"success": False, "message": "Post not found"}), 404
+
+            source_build_id = src["build_id"]
+
+            # Count existing builds for slot behavior
+            cursor.execute("SELECT COUNT(*) AS count FROM builds WHERE user_id=%s", (user_id,))
+            count = cursor.fetchone()["count"]
+
+            # If full → ask frontend to show slot overwrite menu
+            if count >= 3 and not request.json.get("overwrite_slot"):
+                return jsonify({
+                    "success": False,
+                    "require_overwrite": True,
+                    "message": "All 3 slots full. Choose a slot to overwrite."
+                }), 200
+
+            overwrite_slot = request.json.get("overwrite_slot")
+
+            # If overwriting a specific slot
+            if overwrite_slot:
+                cursor.execute("""
+                    SELECT build_id FROM builds
+                    WHERE user_id=%s AND build_number=%s
+                """, (user_id, overwrite_slot))
+                row = cursor.fetchone()
+
+                if row:
+                    old_build_id = row["build_id"]
+
+                    # Remove post references for replaced build
+                    cursor.execute("""
+                        DELETE FROM feed_posts
+                        WHERE user_id=%s AND build_id=%s
+                    """, (user_id, old_build_id))
+
+                # Overwrite: update existing record using source build
+                cursor.execute(f"""
+                    UPDATE builds b
+                    JOIN builds src ON src.build_id = %s
+                    SET 
+                        b.build_name = CONCAT(src.build_name, ' (Copy)'),
+                        b.case_id = src.case_id,
+                        b.cpucooler_id = src.cpucooler_id,
+                        b.cpu_id = src.cpu_id,
+                        b.gpu_id = src.gpu_id,
+                        b.motherboard_id = src.motherboard_id,
+                        b.powersupply_id = src.powersupply_id,
+                        b.memory_id = src.memory_id,
+                        b.internalharddrive_id = src.internalharddrive_id,
+                        b.case_fan_id = src.case_fan_id
+                    WHERE b.user_id=%s AND b.build_number=%s
+                """, (source_build_id, user_id, overwrite_slot))
+
+                build_conn.commit()
+                return jsonify({"success": True, "message": "Build copied into overwritten slot."}), 200
+
+            # Else: inserting a new build into next available slot
+            cursor.execute("""
+                SELECT build_number FROM builds
+                WHERE user_id=%s
+                ORDER BY build_number
+            """, (user_id,))
+            existing = [r["build_number"] for r in cursor.fetchall()]
+            next_slot = next(s for s in (1, 2, 3) if s not in existing)
+
+            # Actual duplication with RETURNING new build_id
+            cursor.execute(f"""
+                INSERT INTO builds (
+                    user_id, build_number, build_name, 
+                    case_id, cpucooler_id, cpu_id, gpu_id, motherboard_id,
+                    powersupply_id, memory_id, internalharddrive_id, case_fan_id
+                )
+                SELECT
+                    %s, %s, CONCAT(build_name, ' (Copy)'),
+                    case_id, cpucooler_id, cpu_id, gpu_id, motherboard_id,
+                    powersupply_id, memory_id, internalharddrive_id, case_fan_id
+                FROM builds
+                WHERE build_id = %s
+            """, (user_id, next_slot, source_build_id))
+
+            cursor.execute("SELECT LAST_INSERT_ID() AS id")
+            new_id = cursor.fetchone()["id"]
+
+            build_conn.commit()
+            return jsonify({"success": True, "new_build_id": new_id})
+
+    except Exception as e:
+        print("\n[COPY BUILD ERROR]\n", e, "\n")
+        return jsonify({"success": False, "message": "Server error"}), 500
+
+    finally:
+        cred_conn.close()
+        build_conn.close()
+
+
+
+
+@app.route("/delete_post/<int:post_id>", methods=["POST"])
+def delete_post(post_id):
+    username = session.get("username")
+    is_admin = session.get("is_admin", False)
+
+    if not username:
+        return jsonify({"success": False}), 403
+
+    conn = get_db_connection_credential()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("""
+            SELECT user_id, (SELECT username FROM app_users WHERE id=user_id) AS owner
+            FROM feed_posts WHERE post_id=%s
+        """, (post_id,))
+
+        row = cursor.fetchone()
+        if not row:
+            return jsonify({"success": False}), 404
+
+        owner = row["owner"]
+
+        if not is_admin and owner != username:
+            return jsonify({"success": False}), 403
+
+        cursor.execute("DELETE FROM feed_posts WHERE post_id=%s", (post_id,))
+        conn.commit()
+
+        return jsonify({"success": True})
+
+    finally:
+        cursor.close()
+        conn.close()
+
 
 @app.route('/my_build')
 def my_build():
