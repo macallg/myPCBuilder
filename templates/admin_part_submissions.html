@@ -39,13 +39,21 @@
       <button class="toggle-details-btn">View Details</button>
     </td>
   </tr>
-  <tr class="details-row" style="display:none;">
-    <td colspan="5">
-      <div class="details-box">
-        <pre>{{ part | tojson(indent=2) }}</pre>
+<tr class="details-row" id ="details -{{ part.id }}"style="display:none;">
+  <td colspan="5">
+    <div class="details-card">
+     <h3>Submission Details</h3>
+      <div class="details-grid">
+        {% for key, value in part.items() %}
+          <div class="detail-item">
+            <span class="detail-label">{{ key.replace('_', ' ').title() }}:</span>
+            <span class="detail-value">{{ value }}</span>
+          </div>
+        {% endfor %}
       </div>
-    </td>
-  </tr>
+    </div>
+  </td>
+</tr>
   {% endfor %}
 </tbody>
     </table>
