@@ -1,3 +1,8 @@
+import { 
+  checkCompatibility, 
+  checkAllCompatibility, 
+  formatWarnings 
+} from "./compatibility.js";
 const input = document.getElementById("searchBox");
 const categorySelect = document.getElementById("categorySelect");
 const table = document.getElementById("resultsTable");
@@ -13,6 +18,7 @@ const MULTI_ALLOWED = ["memory", "case_fans", "internalharddrives"]
 
 let buildParts = [];
 let debounceTimeout;
+let acknowledgedWarnings = new Set();
 
 let currentPage = 1;
 let totalPages = 1;
@@ -22,6 +28,28 @@ const paginationContainer = document.getElementById("paginationContainer");
 const prevBtn = document.getElementById("prevPage");
 const nextBtn = document.getElementById("nextPage");
 const pageInfo = document.getElementById("pageInfo");
+
+function showCompatibilityInfo() {
+  const infoModal = document.getElementById("compatibilityInfoModal");
+  infoModal.style.display = "flex";
+}
+
+function closeCompatibilityInfo() {
+  const infoModal = document.getElementById("compatibilityInfoModal");
+  infoModal.style.display = "none";
+}
+
+// Add event listener at the bottom of parts.js with your other event listeners
+document.getElementById("compatibilityInfoBtn").addEventListener("click", showCompatibilityInfo);
+document.getElementById("closeCompatibilityModal").addEventListener("click", closeCompatibilityInfo);
+
+// Close modal when clicking outside of it
+window.addEventListener("click", (event) => {
+  const infoModal = document.getElementById("compatibilityInfoModal");
+  if (event.target === infoModal) {
+    closeCompatibilityInfo();
+  }
+});
 
 const CATEGORY_LABELS = {
   "gpus": "GPU",
@@ -40,12 +68,13 @@ const CATEGORY_LABELS = {
 function formatValue(key, value) {
   if (value == null) return "—";
   switch (key) {
-    case "price": return `$${parseFloat(value).toFixed(2)}`;
+    case "price": return `${parseFloat(value).toFixed(2)}`;
     case "capacity": return `${value} GB`;
     case "size": return `${value} mm`;
     case "core_clock": return value >= 1000 ? `${(value / 1000).toFixed(2)} GHz` : `${value} MHz`;
     case "modules_size": case "memory": return `${value} GB`;
     case "wattage": return `${value} W`;
+    case "speed_type": return `DDR${value}`;
     default: return value;
   }
 }
@@ -79,18 +108,27 @@ function orderColumns(keys) {
 }
 
 function createBuildPart(btn) {
-  return {
+  const part = {
     id: btn.dataset.id,
     category: btn.dataset.category,
     name: btn.dataset.name,
-    chipset: btn.dataset.chipset,
-    price: btn.dataset.price === "0" ? null : Number(btn.dataset.price),
-    interface: btn.dataset.interface,
-    capacity: btn.dataset.capacity,
-    type: btn.dataset.type,
+    price: btn.dataset.price ? Number(btn.dataset.price) : null,
     quantity: 1
   };
+
+  // Copy all dataset fields into part
+  for (const key in btn.dataset) {
+    if (key !== "id" && key !== "category" && key !== "name" && key !== "price") {
+      const val = btn.dataset[key];
+
+      // Convert numeric fields
+      part[key] = isNaN(val) ? val : Number(val);
+    }
+  }
+
+  return part;
 }
+
 
 function getPartDescription(part) {
   const label = CATEGORY_LABELS[part.category] || part.category;
@@ -101,6 +139,7 @@ function getPartDescription(part) {
   if (part.category === "gpus" && part.chipset) return `${part.name} | ${part.chipset} (${label})`;
   return `${part.name} (${label})`;
 }
+//END of helper functions
 
 async function performSearch(page = 1) {
   const query = input.value.trim();
@@ -157,9 +196,26 @@ async function performSearch(page = 1) {
       row.innerHTML = keys.filter(k => k !== "id" && k !== "category")
         .map(k => `<td>${formatValue(k, item[k])}</td>`).join("") +
         `<td>${CATEGORY_LABELS[item.category] || item.category}</td>` +
-        `<td><button class="save-btn" data-id="${item.id}" data-name="${item.name}" data-category="${item.category}"` +
-        ` data-price="${item.price || 0}" data-chipset="${item.chipset || ''}" data-capacity="${item.capacity || ''}"` +
-        ` data-interface="${item.interface || ''}" data-type="${item.type || ''}">Save to Build</button></td>`;
+        `<td>
+  <button class="save-btn"
+    data-id="${item.id}"
+    data-category="${item.category}"
+    data-name="${item.name}"
+    data-price="${item.price ?? 0}"
+
+    ${item.modules_count !== undefined ? `data-modules_count="${item.modules_count}"` : ""}
+    ${item.modules_size !== undefined ? `data-modules_size="${item.modules_size}"` : ""}
+    ${item.speed_type !== undefined ? `data-speed_type="${item.speed_type}"` : ""}
+    ${item.speed_value !== undefined ? `data-speed_value="${item.speed_value}"` : ""}
+    ${item.socket ? `data-socket="${item.socket}"` : ""}
+    ${item.form_factor ? `data-form_factor="${item.form_factor}"` : ""}
+    ${item.memory_slots ? `data-memory_slots="${item.memory_slots}"` : ""}
+    ${item.max_memory ? `data-max_memory="${item.max_memory}"` : ""}
+    ${item.microarchitecture ? `data-microarchitecture="${item.microarchitecture}"` : ""}
+  >
+    Save to Build
+  </button>
+</td>`;
       tbody.appendChild(row);
     });
 
@@ -184,26 +240,67 @@ function attachSaveListeners() {
       const category = btn.dataset.category;
 
       if (!MULTI_ALLOWED.includes(category) && buildParts.some(p => p.category === category)) {
-        alert(`You already have a ${CATEGORY_LABELS[category] || category} in your build. Remove it first to add another.`);
+        alert(`You already have a ${CATEGORY_LABELS[category] || category} in your build.`);
         return;
       }
 
       const existing = buildParts.find(p => p.id === partId && p.category === category);
-      if (MULTI_ALLOWED.includes(category) && existing) existing.quantity++;
-      else buildParts.push(createBuildPart(btn));
+
+      if (MULTI_ALLOWED.includes(category) && existing) {
+        existing.quantity++;
+
+        const warnings = checkCompatibility(existing, buildParts);
+        const newWarnings = warnings.filter(w => !acknowledgedWarnings.has(`${w.type}:${w.message}`));
+
+        if (newWarnings.length > 0) {
+          const hasErrors = newWarnings.some(w => w.type === "error");
+          const message =
+            (hasErrors ? "⚠️ COMPATIBILITY ISSUES:\n\n" : "ℹ️ Notes:\n\n") +
+            formatWarnings(newWarnings) +
+            "\n\nAdd anyway?";
+
+          if (!confirm(message)) {
+            existing.quantity--;
+            return;
+          }
+
+          newWarnings.forEach(w => acknowledgedWarnings.add(`${w.type}:${w.message}`));
+        }
+
+        btn.textContent = "✓ Saved";
+        setTimeout(() => (btn.textContent = "Save to Build"), 400);
+        updateBuildList();
+        return;
+      }
+
+      // Normal add new part
+      const newPart = createBuildPart(btn);
+      const warnings = checkCompatibility(newPart, buildParts);
+      const newWarnings = warnings.filter(w => !acknowledgedWarnings.has(`${w.type}:${w.message}`));
+
+      if (newWarnings.length > 0) {
+        const hasErrors = newWarnings.some(w => w.type === "error");
+
+        const message =
+          (hasErrors ? "⚠️ COMPATIBILITY ISSUES:\n\n" : "ℹ️ Notes:\n\n") +
+          formatWarnings(newWarnings) +
+          "\n\nAdd anyway?";
+
+        if (!confirm(message)) return;
+
+        newWarnings.forEach(w => acknowledgedWarnings.add(`${w.type}:${w.message}`));
+      }
+
+      buildParts.push(newPart);
 
       btn.textContent = "✓ Saved";
-      btn.classList.add("saved");
-      btn.classList.remove("removed");
-      setTimeout(() => {
-        btn.textContent = "Save to Build";
-        btn.classList.remove("saved");
-      }, 400);
+      setTimeout(() => (btn.textContent = "Save to Build"), 400);
 
       updateBuildList();
     });
   });
 }
+
 
 
 function updateBuildList() {
@@ -236,19 +333,48 @@ function updateBuildList() {
 
     if (MULTI_ALLOWED.includes(part.category)) {
       li.querySelector(".increase-btn").addEventListener("click", () => {
-        part.quantity++;
-        updateBuildList();
-      });
-      li.querySelector(".decrease-btn").addEventListener("click", () => {
-        if (part.quantity > 1) {
-          part.quantity--;
-        }
-        else {
-          // Remove entirely if quantity drops below 1
-          buildParts = buildParts.filter(p => !(p.id === part.id && p.category === part.category));
-        }
-        updateBuildList();
-      });
+  part.quantity++;
+  
+  // Check compatibility after increasing quantity
+  const warnings = checkCompatibility(part, buildParts);
+  const newWarnings = warnings.filter(w => {
+    const warningKey = `${w.type}:${w.message}`;
+    return !acknowledgedWarnings.has(warningKey);
+  });
+  
+  if (newWarnings.length > 0) {
+    const hasErrors = newWarnings.some(w => w.type === "error");
+    const warningText = formatWarnings(newWarnings);
+    
+    const message = hasErrors 
+      ? "⚠️ COMPATIBILITY ISSUES DETECTED:\n\n" + warningText + "\n\nContinue anyway?"
+      : "ℹ️ Compatibility Notes:\n\n" + warningText + "\n\nContinue?";
+    
+    if (!confirm(message)) {
+      part.quantity--; // Revert the increase
+      return;
+    }
+    
+    // User accepted, acknowledge the warnings
+    newWarnings.forEach(w => {
+      const warningKey = `${w.type}:${w.message}`;
+      acknowledgedWarnings.add(warningKey);
+    });
+  }
+  
+  updateBuildList();
+});
+
+li.querySelector(".decrease-btn").addEventListener("click", () => {
+  if (part.quantity > 1) {
+    part.quantity--;
+  } else {
+    // remove the part entirely if quantity hits zero
+    buildParts = buildParts.filter(p => !(p.id === part.id && p.category === part.category));
+  }
+
+  updateBuildList();
+});
     }
 
     li.querySelector(".remove-btn").addEventListener("click", () => {
@@ -305,6 +431,7 @@ function updateBuildList() {
 
 clearBuildBtn.addEventListener("click", () => {
   buildParts = [];
+  acknowledgedWarnings.clear();
   updateBuildList();
 
   document.querySelectorAll(".save-btn").forEach(btn => {
@@ -338,15 +465,21 @@ window.addEventListener("load", () => {
 });
 
 // Save Build Button Logic
-// Save Build Button Logic
 document.getElementById("saveBuildBtn").addEventListener("click", async () => {
   try {
-    // quick session check
     const checkRes = await fetch("/check_session");
     const checkData = await checkRes.json();
     if (!checkData.signed_in) {
       alert("You must be signed in to save a build");
       return;
+    }
+
+    const allWarnings = checkAllCompatibility(buildParts); // New function below
+    if (allWarnings.length > 0) {
+      const warningText = formatWarnings(allWarnings);
+      if (!confirm(`⚠️ Your build has compatibility issues:\n\n${warningText}\n\nSave anyway?`)) {
+        return;
+      }
     }
 
     const buildName = prompt("Enter a name for this build:");
@@ -403,6 +536,4 @@ document.getElementById("saveBuildBtn").addEventListener("click", async () => {
     console.error("[ERROR] Saving build:", err);
     alert("An error occured while saving the build.");
   }
-  if (lastQuery) performSearch(1);
-
 });

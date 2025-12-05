@@ -199,7 +199,10 @@ document.addEventListener("click", async (e) => {
         // All 3 slots full - ask user to select overwrite slot
         if (data.require_overwrite) {
             const slot = prompt("All build slots are full.\nEnter slot number (1, 2, or 3) to overwrite:");
-            if (!slot || !["1","2","3"].includes(slot.trim())) return;
+            if (!slot || !["1","2","3"].includes(slot.trim())){
+                alert("No build overwritten.");
+                return;
+            }
 
             const second = await fetch(`/copy_build/${postId}`, {
                 method: "POST",
@@ -210,8 +213,10 @@ document.addEventListener("click", async (e) => {
             const d2 = await second.json();
 
             if (d2.success) {
-                alert("Build copied into overwritten slot!");
-            } else {
+                var message =  "Build copied into slot %s!";
+                alert(message.replace("%s", slot));
+            }
+            else {
                 alert("Copy failed.");
             }
             return;

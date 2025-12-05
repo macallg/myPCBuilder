@@ -10,7 +10,7 @@
  <div class="top-nav">
     <a href="{{ url_for('home') }}" class="home-button">Home</a>
      <h1 class="page-title">PC Part Search</h1>
-</div>
+  </div>
 
   <div class="search-container">
     <input type="text" id="searchBox" placeholder="Search for a PC part...">
@@ -25,15 +25,63 @@
       <option value="motherboards">Motherboards</option>
       <option value="powersupplies">Power Supplies</option>
     </select>
+    <button id="compatibilityInfoBtn" type="button">ℹ️ Compatibility Info</button>
+  </div>
+
+  <!-- Compatibility Info Modal -->
+  <div id="compatibilityInfoModal" class="modal">
+    <div class="modal-content">
+      <span id="closeCompatibilityModal" class="close">&times;</span>
+      <h2>Compatibility Checking</h2>
+      
+      <h2>Compatibility Checking</h2>
+
+<h3>✅ What IS Checked:</h3>
+<ul>
+  <li><strong>CPU ↔ Motherboard:</strong> Socket matching based on CPU microarchitecture (AM4, AM5, LGA1700, etc.).</li>
+  
+  <li><strong>Memory ↔ Motherboard:</strong>
+    <ul>
+      <li>DDR generation (DDR3 / DDR4 / DDR5 must match board)</li>
+      <li>Prevents mixing DDR generations in the same build</li>
+      <li>Total RAM sticks vs. motherboard slot count</li>
+      <li>Total RAM capacity vs. motherboard maximum</li>
+      <li>Mixed RAM module sizes (performance warning)</li>
+    </ul>
+  </li>
+
+  <li><strong>Motherboard ↔ Case:</strong> Ensures motherboard form factor fits the case (ATX, MicroATX, Mini ITX).</li>
+
+  <li><strong>PSU ↔ Case:</strong> Warns when an SFX PSU is used in a non-ITX case (adapter required).</li>
+</ul>
+
+<h3>⚠️ What is NOT Checked (Due to Missing Data):</h3>
+<ul>
+  <li><strong>GPU ↔ Case:</strong> GPU length vs. case clearance is not checked.</li>
+  <li><strong>PSU wattage requirements:</strong> No estimation based on CPU/GPU TDP.</li>
+  <li><strong>CPU Cooler ↔ Case:</strong> Cooler height vs. case clearance not checked.</li>
+  <li><strong>CPU Cooler ↔ RAM:</strong> No RAM clearance checks for large air coolers.</li>
+  <li><strong>Case fan support:</strong> Number and size of fan mounts unknown.</li>
+  <li><strong>Radiator support:</strong> AIO / radiator fit not checked.</li>
+  <li><strong>M.2 / NVMe slots:</strong> Motherboard M.2 slot count not tracked.</li>
+  <li><strong>PCIe generation checks:</strong> Storage/gpu PCIe compatibility is not validated.</li>
+</ul>
+
+<p><strong>Notes:</strong> Compatibility checks use the information available in the database. 
+Always confirm part measurements and requirements before purchasing.</p>
+
+    </div>
   </div>
 
   <div id="loadingSpinner">Searching...</div>
   <p id="noResults" style="display:none;">No results found.</p>
 
-  <table id="resultsTable">
-    <thead><tr></tr></thead>
-    <tbody id="resultsBody"></tbody>
-  </table>
+  <div class ="table-wrapper">
+    <table id="resultsTable">
+      <thead><tr></tr></thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+  </div>
 
   <div id="paginationContainer" style="display:none;">
     <button id="prevPage">Previous</button>
@@ -52,5 +100,5 @@
   <div class="submit-button-container">
     <a href="{{ url_for('submit_part') }}" class="submit-part-btn">Request a New Part</a>
   </div>
-  <script src="{{ url_for('static', filename='js/parts.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/parts.js') }}"></script>
 {% endblock %}
