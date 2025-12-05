@@ -128,7 +128,7 @@ export function checkMemoryMotherboard(newPart, warnings, buildParts) {
   const expectedDDR = DDR_MAPPINGS[mobo.socket];
   const ddrTypes = [...new Set(memoryParts.map(m => m.speed_type).filter(Boolean))];
 
-  // 1️⃣ Check for mixed DDR types (DDR4 + DDR5)
+  //Check for mixed DDR types (DDR4 + DDR5)
   if (ddrTypes.length > 1) {
     warnings.push({
       type: "error",
@@ -136,7 +136,7 @@ export function checkMemoryMotherboard(newPart, warnings, buildParts) {
     });
   }
 
-  // 2️⃣ Check each memory stick against motherboard DDR requirement
+  //Check each memory stick against motherboard DDR requirement
   memoryParts.forEach(mem => {
     if (expectedDDR && mem.speed_type && mem.speed_type !== expectedDDR) {
       warnings.push({
@@ -146,7 +146,7 @@ export function checkMemoryMotherboard(newPart, warnings, buildParts) {
     }
   });
 
-  // 3️⃣ Slot count check
+  //Slot count check
   const totalSticks = memoryParts.reduce((sum, m) => {
     const count = m.modules_count || 1;
     const qty = m.quantity || 1;
@@ -161,7 +161,7 @@ export function checkMemoryMotherboard(newPart, warnings, buildParts) {
   }
 
   // ---------------------------------------------------
-  // 3️⃣ Total Memory Capacity Check
+  // Total Memory Capacity Check
   // ---------------------------------------------------
   const totalMemoryGB = memoryParts.reduce((sum, m) => {
     const size = m.modules_size || 0;
@@ -177,7 +177,7 @@ export function checkMemoryMotherboard(newPart, warnings, buildParts) {
   }
 
   // ---------------------------------------------------
-  // 4️⃣ Mixed capacities warning
+  //Mixed capacities warning
   // ---------------------------------------------------
   const uniqueSizes = [...new Set(memoryParts.map(m => m.modules_size).filter(Boolean))];
 
@@ -242,9 +242,7 @@ export function checkPSUCompatibility(newPart, warnings, buildParts) {
   }
 }
 
-// ---------------------------
-//  Orchestrator
-// ---------------------------
+
 
 export function checkCompatibility(newPart, buildParts) {
   const warnings = [];
