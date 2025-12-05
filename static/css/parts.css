@@ -308,11 +308,12 @@ button.save-btn.removed {
   border: 1px solid #ccc;
   transition: all 0.3s ease;
   box-shadow: 0 0 10px rgba(255,255,255,0.15);
+  
 }
 
 .home-button:hover {
-    background-color: #dddddd;
-    transform: scale(1.03);
+  background-color: #00e0a1;
+  transform: scale(1.05);
 }
 
 .build-list li {

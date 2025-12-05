@@ -29,8 +29,8 @@
 }
 
 .home-button:hover {
-    background-color: #dddddd;
-    transform: scale(1.03);
+  background-color: #00e0a1;
+  transform: scale(1.05);
 }
 
 body {
