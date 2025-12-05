@@ -634,7 +634,7 @@ def search():
         "cpus": {"name_col": "name", "extra_cols": ["core_count", "core_clock", "microarchitecture"]},
         "motherboards": {"name_col": "name", "extra_cols": ["socket", "form_factor", "memory_slots"]},
         "memory": {"name_col": "name", "extra_cols": ["speed_value", "modules_size", "speed_type", "modules_count"]},
-        "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "efficiency"]},
+        "powersupplies": {"name_col": "name", "extra_cols": ["wattage", "efficiency", "type"]},
         "cases": {"name_col": "name", "extra_cols": ["type"]},
         "cpucoolers": {"name_col": "name", "extra_cols": ["size", "rpm_min", "rpm_max"]},
         "case_fans": {"name_col": "name", "extra_cols": ["size", "rpm_min", "rpm_max"]},

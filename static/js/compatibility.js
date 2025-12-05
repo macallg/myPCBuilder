@@ -87,6 +87,23 @@ export function getCaseSupportedSizes(caseType) {
   return [];
 }
 
+function getCaseFormFactor(caseType) {
+  const t = (caseType || "").toLowerCase();
+
+  if (t.startsWith("atx")) return "atx";
+  if (t.startsWith("microatx") || t.startsWith("micro atx")) return "micro-atx";
+  if (t.startsWith("mini itx")) return "mini-itx";
+  if (t.includes("htpc")) return "htpc";
+
+  return null;
+}
+
+function getPSUFormFactor(psuType) {
+  return (psuType || "").toLowerCase();
+}
+
+
+
 // ---------------------------
 //  Compatibility Checks
 // ---------------------------
@@ -124,7 +141,7 @@ export function checkMemoryMotherboard(newPart, warnings, buildParts) {
 
   if (!mobo || memoryParts.length === 0) return;
 
-  // ADD BACK DDR GENERATION CHECKS
+  
   const expectedDDR = DDR_MAPPINGS[mobo.socket];
   const ddrTypes = [...new Set(memoryParts.map(m => m.speed_type).filter(Boolean))];
 
@@ -231,16 +248,60 @@ export function checkPSUCompatibility(newPart, warnings, buildParts) {
 
   if (!psu || !caseItem) return;
 
-  const psuType = (psu.type || "").toLowerCase();
-  const caseType = (caseItem.type || "").toLowerCase();
+  const psuFF = getPSUFormFactor(psu.type);
+  const caseFF = getCaseFormFactor(caseItem.type);
 
-  if (psuType === "sfx" && !caseType.includes("mini") && !caseType.includes("itx")) {
+  // ---------------------------
+  // HARD ERRORS
+  // ---------------------------
+
+  //ATX PSU cannot fit Mini ITX case
+  if (psuFF === "atx" && caseFF === "mini-itx") {
+    warnings.push({
+      type: "error",
+      message: `ATX PSU cannot fit in a Mini ITX case (${caseItem.type}).`
+    });
+    return;
+  }
+
+  //Mini ITX PSU only fits Mini ITX cases
+  if (psuFF === "mini itx" && caseFF !== "mini-itx") {
+    warnings.push({
+      type: "error",
+      message: `Mini ITX PSU requires a Mini ITX case, but case is ${caseItem.type}.`
+    });
+  }
+
+  // ---------------------------
+  // WARNINGS (UNCERTAIN FITS)
+  // ---------------------------
+
+  //SFX PSU usually requires adapter in ATX/MicroATX case
+  if (psuFF === "sfx" && (caseFF === "atx" || caseFF === "micro-atx")) {
     warnings.push({
       type: "warning",
-      message: `SFX PSU in standard case - adapter bracket required`
+      message: `SFX PSU in ${caseItem.type} — adapter bracket required.`
+    });
+  }
+
+  //TFX PSU is for slim desktops; case compatibility uncertain
+  if (psuFF === "tfx") {
+    warnings.push({
+      type: "warning",
+      message: `TFX PSU compatibility unknown for ${caseItem.type} — check case specifications.`
+    });
+  }
+
+  //Flex ATX PSU used only in special HTPC/server cases
+  if (psuFF === "flex atx" && caseFF !== "htpc" && caseFF !== "mini-itx") {
+    warnings.push({
+      type: "warning",
+      message: `Flex ATX PSU may not physically fit in ${caseItem.type}.`
     });
   }
 }
+
+
 
 
 
