@@ -198,23 +198,27 @@ async function performSearch(page = 1) {
         `<td>${CATEGORY_LABELS[item.category] || item.category}</td>` +
         `<td>
   <button class="save-btn"
-    data-id="${item.id}"
-    data-category="${item.category}"
-    data-name="${item.name}"
-    data-price="${item.price ?? 0}"
-
-    ${item.modules_count !== undefined ? `data-modules_count="${item.modules_count}"` : ""}
-    ${item.modules_size !== undefined ? `data-modules_size="${item.modules_size}"` : ""}
-    ${item.speed_type !== undefined ? `data-speed_type="${item.speed_type}"` : ""}
-    ${item.speed_value !== undefined ? `data-speed_value="${item.speed_value}"` : ""}
-    ${item.socket ? `data-socket="${item.socket}"` : ""}
-    ${item.form_factor ? `data-form_factor="${item.form_factor}"` : ""}
-    ${item.memory_slots ? `data-memory_slots="${item.memory_slots}"` : ""}
-    ${item.max_memory ? `data-max_memory="${item.max_memory}"` : ""}
-    ${item.microarchitecture ? `data-microarchitecture="${item.microarchitecture}"` : ""}
-  >
+  data-id="${item.id}"
+  data-category="${item.category}"
+  data-name="${item.name}"
+  data-price="${item.price ?? 0}"
+  
+  ${item.modules_count !== undefined ? `data-modules_count="${item.modules_count}"` : ""}
+  ${item.modules_size !== undefined ? `data-modules_size="${item.modules_size}"` : ""}
+  ${item.speed_type !== undefined ? `data-speed_type="${item.speed_type}"` : ""}
+  ${item.speed_value !== undefined ? `data-speed_value="${item.speed_value}"` : ""}
+  ${item.socket ? `data-socket="${item.socket}"` : ""}
+  ${item.form_factor ? `data-form_factor="${item.form_factor}"` : ""}
+  ${item.memory_slots ? `data-memory_slots="${item.memory_slots}"` : ""}
+  ${item.max_memory ? `data-max_memory="${item.max_memory}"` : ""}
+  ${item.microarchitecture ? `data-microarchitecture="${item.microarchitecture}"` : ""}
+  ${item.capacity !== undefined ? `data-capacity="${item.capacity}"` : ""}
+  ${item.interface !== undefined ? `data-interface="${item.interface}"` : ""}
+  ${item.type !== undefined ? `data-type="${item.type}"` : ""}
+>
     Save to Build
-  </button>
+</button>
+
 </td>`;
       tbody.appendChild(row);
     });
