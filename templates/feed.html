@@ -9,7 +9,7 @@
 {% block body %}
 <div class="top-nav">
     <a href="{{ url_for('home') }}" class="home-button">Home</a>
-    <h1 class="page-title">MyPCBuilder Feed</h1>
+    <h1 class="page-title">Feed</h1>
 </div>
 <div id="feed-container" data-username="{{ session.username|default('') }}"
     data-admin="{{ session.is_admin }}">

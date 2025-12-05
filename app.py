@@ -161,6 +161,7 @@ def login():
                 #if it does, create a new session using the users username, which is unique
                 session['username'] = user['username']
                 session['is_admin'] = user['admin']
+                session['session_version'] = user['session_version']
                 return redirect('/')
             
             else:
@@ -230,7 +231,7 @@ def admin_users():
 def toggle_ban(user_id):
     conn = get_db_connection_credential()
     with conn.cursor() as cursor:
-        cursor.execute("UPDATE app_users SET banned = NOT banned WHERE id = %s", (user_id,))
+        cursor.execute("UPDATE app_users SET banned = NOT banned, session_version = session_version + 1 WHERE id = %s", (user_id,))
         cursor.execute("DELETE FROM feed_posts WHERE user_id = %s", (user_id,))
         cursor.execute("DELETE FROM comments WHERE user_id = %s", (user_id))
         conn.commit()
@@ -241,7 +242,7 @@ def toggle_ban(user_id):
 def toggle_admin(user_id):
     conn = get_db_connection_credential()
     with conn.cursor() as cursor:
-        cursor.execute("UPDATE app_users SET admin = NOT admin WHERE id = %s", (user_id,))
+        cursor.execute("UPDATE app_users SET admin = NOT admin, session_version = session_version + 1 WHERE id = %s", (user_id,))
         conn.commit()
     conn.close()
     return redirect(url_for('admin_users'))
@@ -1438,3 +1439,36 @@ def update_build_name():
             conn_search.close()
 
     return redirect(url_for('my_build', build_number=build_number))
+
+@app.before_request
+def verify_session_validity():
+    username = session.get('username')
+    if not username:
+        return
+
+    try:
+        conn = get_db_connection_credential()
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT banned, admin, session_version FROM app_users WHERE username=%s", (username,))
+            user = cursor.fetchone()
+    finally:
+        conn.close()
+
+    if not user:
+        session.clear()
+        return redirect('/login')
+
+    # Banned → force logout
+    if user['banned']:
+        session.clear()
+        flash("Your account has been banned.")
+        return redirect('/login')
+
+    # Session version mismatch forces logout
+    if session.get('session_version') != user['session_version']:
+        session.clear()
+        flash("Your session has been reset. Please log in again.")
+        return redirect('/login')
+
+    # Keep session admin flag updated
+    session['is_admin'] = user['admin']

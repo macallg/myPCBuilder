@@ -384,3 +384,6 @@ button.save-btn.removed {
   cursor: pointer;
 }
 
+#paginationContainer {
+  color: white;
+}
