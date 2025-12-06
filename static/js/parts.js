@@ -16,6 +16,7 @@ const spinner = document.getElementById("loadingSpinner");
 const clearBuildBtn = document.getElementById("clearBuildBtn");
 const MULTI_ALLOWED = ["memory", "case_fans", "internalharddrives"]
 
+let isAdmin = false;
 let buildParts = [];
 let debounceTimeout;
 let acknowledgedWarnings = new Set();
@@ -28,6 +29,18 @@ const paginationContainer = document.getElementById("paginationContainer");
 const prevBtn = document.getElementById("prevPage");
 const nextBtn = document.getElementById("nextPage");
 const pageInfo = document.getElementById("pageInfo");
+
+//check admin status
+async function checkAdminStatus() {
+  try {
+    const res = await fetch("/check_session");
+    const data = await res.json();
+    isAdmin = data.is_admin || false;
+  } catch (err) {
+    console.error("[ERROR] Failed to check admin status:", err);
+    isAdmin = false;
+  }
+}
 
 function showCompatibilityInfo() {
   const infoModal = document.getElementById("compatibilityInfoModal");
@@ -139,6 +152,33 @@ function getPartDescription(part) {
   if (part.category === "gpus" && part.chipset) return `${part.name} | ${part.chipset} (${label})`;
   return `${part.name} (${label})`;
 }
+
+async function deletePart(partId, category) {
+  if (!confirm(`Are you sure you want to delete this part? This action cannot be undone.`)) {
+    return;
+  }
+
+  try {
+    const res = await fetch("/delete_part", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ part_id: partId, category: category })
+    });
+
+    const data = await res.json();
+
+    if (res.ok && data.success) {
+      alert(data.message || "Part deleted successfully!");
+      // Refresh search results
+      performSearch(currentPage);
+    } else {
+      alert(data.message || "Failed to delete part.");
+    }
+  } catch (err) {
+    console.error("[ERROR] Deleting part:", err);
+    alert("An error occurred while deleting the part.");
+  }
+}
 //END of helper functions
 
 async function performSearch(page = 1) {
@@ -184,46 +224,62 @@ async function performSearch(page = 1) {
 
     const keys = orderColumns(Object.keys(data.results[0]));
 
+    const adminColumn = isAdmin ? `<th>Admin</th>` : '';
     headerRow.innerHTML = keys
       .filter(k => k !== "id" && k !== "category")
       .map(k => `<th>${k.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}</th>`)
       .join("") +
-      `<th>Category</th><th></th>`;
+      `<th>Category</th><th></th>` +
+      adminColumn;
 
-
-    data.results.forEach(item => {
+data.results.forEach(item => {
       const row = document.createElement("tr");
-      row.innerHTML = keys.filter(k => k !== "id" && k !== "category")
-        .map(k => `<td>${formatValue(k, item[k])}</td>`).join("") +
-        `<td>${CATEGORY_LABELS[item.category] || item.category}</td>` +
-        `<td>
-  <button class="save-btn"
+      
+      // Build the data cells
+      const dataCells = keys.filter(k => k !== "id" && k !== "category")
+        .map(k => `<td>${formatValue(k, item[k])}</td>`).join("");
+      
+      // Build save button with all data attributes
+      let saveButtonHtml = `<button class="save-btn"
   data-id="${item.id}"
   data-category="${item.category}"
   data-name="${item.name}"
-  data-price="${item.price ?? 0}"
-  
-  ${item.modules_count !== undefined ? `data-modules_count="${item.modules_count}"` : ""}
-  ${item.modules_size !== undefined ? `data-modules_size="${item.modules_size}"` : ""}
-  ${item.speed_type !== undefined ? `data-speed_type="${item.speed_type}"` : ""}
-  ${item.speed_value !== undefined ? `data-speed_value="${item.speed_value}"` : ""}
-  ${item.socket ? `data-socket="${item.socket}"` : ""}
-  ${item.form_factor ? `data-form_factor="${item.form_factor}"` : ""}
-  ${item.memory_slots ? `data-memory_slots="${item.memory_slots}"` : ""}
-  ${item.max_memory ? `data-max_memory="${item.max_memory}"` : ""}
-  ${item.microarchitecture ? `data-microarchitecture="${item.microarchitecture}"` : ""}
-  ${item.capacity !== undefined ? `data-capacity="${item.capacity}"` : ""}
-  ${item.interface !== undefined ? `data-interface="${item.interface}"` : ""}
-  ${item.type !== undefined ? `data-type="${item.type}"` : ""}
->
-    Save to Build
-</button>
+  data-price="${item.price ?? 0}"`;
 
-</td>`;
+      // Add optional attributes
+      if (item.modules_count !== undefined) saveButtonHtml += ` data-modules_count="${item.modules_count}"`;
+      if (item.modules_size !== undefined) saveButtonHtml += ` data-modules_size="${item.modules_size}"`;
+      if (item.speed_type !== undefined) saveButtonHtml += ` data-speed_type="${item.speed_type}"`;
+      if (item.speed_value !== undefined) saveButtonHtml += ` data-speed_value="${item.speed_value}"`;
+      if (item.socket) saveButtonHtml += ` data-socket="${item.socket}"`;
+      if (item.form_factor) saveButtonHtml += ` data-form_factor="${item.form_factor}"`;
+      if (item.memory_slots) saveButtonHtml += ` data-memory_slots="${item.memory_slots}"`;
+      if (item.max_memory) saveButtonHtml += ` data-max_memory="${item.max_memory}"`;
+      if (item.microarchitecture) saveButtonHtml += ` data-microarchitecture="${item.microarchitecture}"`;
+      if (item.capacity !== undefined) saveButtonHtml += ` data-capacity="${item.capacity}"`;
+      if (item.interface !== undefined) saveButtonHtml += ` data-interface="${item.interface}"`;
+      if (item.type !== undefined) saveButtonHtml += ` data-type="${item.type}"`;
+
+      saveButtonHtml += `>Save to Build</button>`;
+
+      // Build delete button if admin
+      const deleteButtonHtml = isAdmin ? `
+        <button class="delete-btn" data-id="${item.id}" data-category="${item.category}" data-name="${item.name}">
+          Delete
+        </button>
+      ` : '';
+
+      // Assemble the row
+      row.innerHTML = dataCells +
+        `<td>${CATEGORY_LABELS[item.category] || item.category}</td>` +
+        `<td>${saveButtonHtml}</td>` +
+        (isAdmin ? `<td>${deleteButtonHtml}</td>` : '');
+
       tbody.appendChild(row);
     });
 
     attachSaveListeners();
+    attachDeleteListeners();
     pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
     prevBtn.disabled = currentPage <= 1;
     nextBtn.disabled = currentPage >= totalPages;
@@ -235,6 +291,19 @@ async function performSearch(page = 1) {
     console.error("[ERROR] Search failed:", err);
     spinner.style.display = "none";
   }
+}
+
+function attachDeleteListeners() {
+  if (!isAdmin) return;
+  
+  document.querySelectorAll(".delete-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const partId = btn.dataset.id;
+      const category = btn.dataset.category;
+      const name = btn.dataset.name;
+      deletePart(partId, category);
+    });
+  });
 }
 
 function attachSaveListeners() {
@@ -460,7 +529,8 @@ nextBtn.addEventListener("click", () => {
   if (currentPage < totalPages) performSearch(currentPage + 1);
 });
 
-window.addEventListener("load", () => {
+window.addEventListener("load", async () => {
+  await checkAdminStatus();
   const lastQuery = localStorage.getItem("lastQuery");
   const lastCategory = localStorage.getItem("lastCategory");
   if (lastQuery) input.value = lastQuery;

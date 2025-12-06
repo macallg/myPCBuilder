@@ -285,8 +285,60 @@ def admin_part_submissions():
 
 @app.route("/check_session")
 def check_session():
-    return jsonify({"signed_in": "username" in session})
+    return jsonify({ 
+        "signed_in": "username" in session,
+        "is_admin": session.get('is_admin', False)
+        })
 
+##Route for deleting parts
+@app.route('/delete_part', methods=['POST'])
+def delete_part():
+    """Admin-only endpoint to delete a part from the database"""
+    
+    # Check admin access (same pattern as your other admin routes)
+    if not session.get('is_admin'):
+        return jsonify({"success": False, "message": "Admin access required"}), 403
+    
+    # Get part details from request
+    data = request.get_json()
+    part_id = data.get('part_id')
+    category = data.get('category')
+    
+    if not part_id or not category:
+        return jsonify({"success": False, "message": "Missing part_id or category"}), 400
+    
+    # Validate category to prevent SQL injection
+    valid_categories = [
+        'case_fans', 'cases', 'cpucoolers', 'cpus', 'gpus',
+        'internalharddrives', 'memory', 'motherboards', 'powersupplies'
+    ]
+    
+    if category not in valid_categories:
+        return jsonify({"success": False, "message": "Invalid category"}), 400
+    
+    conn = None
+    try:
+        conn = get_db_connection_credential()
+        with conn.cursor() as cursor:
+            # Delete the part from the appropriate table
+            sql = f"DELETE FROM {category} WHERE id = %s"
+            cursor.execute(sql, (part_id,))
+            conn.commit()
+            
+            if cursor.rowcount == 0:
+                return jsonify({"success": False, "message": "Part not found"}), 404
+            
+            return jsonify({"success": True, "message": "Part deleted successfully"}), 200
+            
+    except Exception as e:
+        if conn:
+            conn.rollback()
+        print(f"[ERROR] Deleting part: {e}")
+        return jsonify({"success": False, "message": "Database error occurred"}), 500
+    
+    finally:
+        if conn:
+            conn.close()
 
 ## HANDLES SAVING BUILDS MADE ON PARTS PAGE
 @app.route('/save_build', methods=['POST'])

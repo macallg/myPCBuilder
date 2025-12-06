@@ -126,6 +126,28 @@ button.save-btn {
   transition: background-color 0.2s, transform 0.15s;
 }
 
+button.delete-btn {
+  background-color: var(--danger);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s;
+  font-weight: 500;
+}
+
+button.delete-btn:hover {
+  background-color: #c9302c;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(217, 83, 79, 0.3);
+}
+
+button.delete-btn:active {
+  transform: translateY(0);
+}
+
 button.save-btn:hover {
   background-color: var(--accent-light);
   transform: translateY(-1px);
@@ -266,7 +288,7 @@ button.save-btn.removed {
     font-size: 0.9rem;
   }
 
-  button.save-btn {
+  button.save-btn, button.delete-btn {
     font-size: 0.8rem;
     padding: 0.3rem 0.6rem;
   }
