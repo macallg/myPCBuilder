@@ -45,14 +45,19 @@
     </div>
 </div>
 
-<script>
-    function openEditNamePopup() {
-        document.getElementById("editNamePopup").style.display = "flex";
-    }
-    function closeEditNamePopup() {
-        document.getElementById("editNamePopup").style.display = "none";
-    }
-</script>
+<!-- Part Details Popup -->
+<div id="partDetailsPopup" class="part-details-popup">
+    <div class="part-details-content">
+        <h2 id="partDetailsTitle">Part Details</h2>
+        <div id="partDetailsBody">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Loading part details...</p>
+            </div>
+        </div>
+        <button class="close-part-details" onclick="closePartDetails()">Close</button>
+    </div>
+</div>
 
 <!-- Left-side build buttons -->
 <div class="left-build-buttons">
@@ -76,7 +81,6 @@
     </div>
 </div>
 
-
 <div class="build-container">
     <!-- Build Data Table -->
     {% if build_data %}
@@ -89,12 +93,17 @@
             </tr>
         </thead>
         <tbody>
-            <!-- Case Fans (Multi-quantity support) -->
+            <!-- Case Fans -->
             {% if build_data.case_fan_list %}
                 {% for fan in build_data.case_fan_list %}
                 <tr>
                     <td>Case Fan</td>
-                    <td>{{ fan.name }} (Qty: {{ fan.quantity }})</td>
+                    <td>
+                        <span class="clickable-part" data-part-id="{{ fan.id }}" data-category="case_fans">
+                            {{ fan.name }}
+                        </span>
+                        (Qty: {{ fan.quantity }})
+                    </td>
                     <td class="price-col">${{ "%.2f"|format(fan.subtotal) }}</td>
                 </tr>
                 {% endfor %}
@@ -106,12 +115,17 @@
                 </tr>
             {% endif %}
 
-            <!-- Internal Hard Drives (Multi-quantity support) -->
+            <!-- Internal Hard Drives -->
             {% if build_data.internalharddrive_list %}
                 {% for drive in build_data.internalharddrive_list %}
                 <tr>
                     <td>Internal Hard Drive</td>
-                    <td>{{ drive.name }} (Qty: {{ drive.quantity }})</td>
+                    <td>
+                        <span class="clickable-part" data-part-id="{{ drive.id }}" data-category="internalharddrives">
+                            {{ drive.name }}
+                        </span>
+                        (Qty: {{ drive.quantity }})
+                    </td>
                     <td class="price-col">${{ "%.2f"|format(drive.subtotal) }}</td>
                 </tr>
                 {% endfor %}
@@ -123,12 +137,17 @@
                 </tr>
             {% endif %}
 
-            <!-- Memory (Multi-quantity support) -->
+            <!-- Memory -->
             {% if build_data.memory_list %}
                 {% for mem in build_data.memory_list %}
                 <tr>
                     <td>Memory</td>
-                    <td>{{ mem.name }} (Qty: {{ mem.quantity }})</td>
+                    <td>
+                        <span class="clickable-part" data-part-id="{{ mem.id }}" data-category="memory">
+                            {{ mem.name }}
+                        </span>
+                        (Qty: {{ mem.quantity }})
+                    </td>
                     <td class="price-col">${{ "%.2f"|format(mem.subtotal) }}</td>
                 </tr>
                 {% endfor %}
@@ -143,42 +162,90 @@
             <!-- Case -->
             <tr>
                 <td>Case</td>
-                <td>{{ build_data.case_name or 'N/A' }}</td>
+                <td>
+                    {% if build_data.case_name and build_data.case_id %}
+                        <span class="clickable-part" data-part-id="{{ build_data.case_id }}" data-category="cases">
+                            {{ build_data.case_name }}
+                        </span>
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
                 <td class="price-col">${{ "%.2f"|format(build_data.case_price|default(0)|float) }}</td>
             </tr>
 
             <!-- CPU Cooler -->
             <tr>
                 <td>CPU Cooler</td>
-                <td>{{ build_data.cpucooler_name or 'N/A' }}</td>
+                <td>
+                    {% if build_data.cpucooler_name and build_data.cpucooler_id %}
+                        <span class="clickable-part" data-part-id="{{ build_data.cpucooler_id }}" data-category="cpucoolers">
+                            {{ build_data.cpucooler_name }}
+                        </span>
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
                 <td class="price-col">${{ "%.2f"|format(build_data.cpucooler_price|default(0)|float) }}</td>
             </tr>
 
             <!-- CPU -->
             <tr>
                 <td>CPU</td>
-                <td>{{ build_data.cpu_name or 'N/A' }}</td>
+                <td>
+                    {% if build_data.cpu_name and build_data.cpu_id %}
+                        <span class="clickable-part" data-part-id="{{ build_data.cpu_id }}" data-category="cpus">
+                            {{ build_data.cpu_name }}
+                        </span>
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
                 <td class="price-col">${{ "%.2f"|format(build_data.cpu_price|default(0)|float) }}</td>
             </tr>
 
             <!-- GPU -->
             <tr>
                 <td>GPU</td>
-                <td>{{ build_data.gpu_name or 'N/A' }}</td>
+                <td>
+                    {% if build_data.gpu_name and build_data.gpu_id %}
+                        <span class="clickable-part" data-part-id="{{ build_data.gpu_id }}" data-category="gpus">
+                            {{ build_data.gpu_name }}
+                        </span>
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
                 <td class="price-col">${{ "%.2f"|format(build_data.gpu_price|default(0)|float) }}</td>
             </tr>
 
             <!-- Motherboard -->
             <tr>
                 <td>Motherboard</td>
-                <td>{{ build_data.motherboard_name or 'N/A' }}</td>
+                <td>
+                    {% if build_data.motherboard_name and build_data.motherboard_id %}
+                        <span class="clickable-part" data-part-id="{{ build_data.motherboard_id }}" data-category="motherboards">
+                            {{ build_data.motherboard_name }}
+                        </span>
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
                 <td class="price-col">${{ "%.2f"|format(build_data.motherboard_price|default(0)|float) }}</td>
             </tr>
 
             <!-- Power Supply -->
             <tr>
                 <td>Power Supply</td>
-                <td>{{ build_data.powersupply_name or 'N/A' }}</td>
+                <td>
+                    {% if build_data.powersupply_name and build_data.powersupply_id %}
+                        <span class="clickable-part" data-part-id="{{ build_data.powersupply_id }}" data-category="powersupplies">
+                            {{ build_data.powersupply_name }}
+                        </span>
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
                 <td class="price-col">${{ "%.2f"|format(build_data.powersupply_price|default(0)|float) }}</td>
             </tr>
 
@@ -196,7 +263,6 @@
     </div>
     {% endif %}
 
-    <!-- Post to Feed Section -->
     {% if build_data %}
     <div class="post-build-section">
         <form id="postBuildForm" action="{{ url_for('post_build_to_feed') }}" method="POST">
@@ -208,5 +274,143 @@
     </div>
     {% endif %}
 </div>
+
+<script>
+    function openEditNamePopup() {
+        document.getElementById("editNamePopup").style.display = "flex";
+    }
+    function closeEditNamePopup() {
+        document.getElementById("editNamePopup").style.display = "none";
+    }
+
+    function openPartDetails(partId, category) {
+        const popup = document.getElementById('partDetailsPopup');
+        const body = document.getElementById('partDetailsBody');
+        const title = document.getElementById('partDetailsTitle');
+        
+        popup.style.display = 'flex';
+        body.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading part details...</p></div>';
+        
+        fetch(`/get_part_details?part_id=${partId}&category=${category}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    title.textContent = data.name || 'Part Details';
+                    body.innerHTML = formatPartDetails(data.details, category);
+                } else {
+                    body.innerHTML = '<p style="text-align: center; color: #f44336;">Failed to load part details.</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching part details:', error);
+                body.innerHTML = '<p style="text-align: center; color: #f44336;">Error loading part details.</p>';
+            });
+    }
+
+    function closePartDetails() {
+        document.getElementById('partDetailsPopup').style.display = 'none';
+    }
+
+    function formatPartDetails(details, category) {
+        let html = '';
+        
+        const fieldLabels = {
+            cpus: {
+                price: 'Price', core_count: 'Core Count', core_clock: 'Base Clock',
+                boost_clock: 'Boost Clock', microarchitecture: 'Architecture',
+                tdp: 'TDP', graphics: 'Integrated Graphics'
+            },
+            gpus: {
+                price: 'Price', chipset: 'Chipset', memory: 'Memory',
+                core_clock: 'Core Clock', boost_clock: 'Boost Clock',
+                color: 'Color', length: 'Length'
+            },
+            motherboards: {
+                price: 'Price', socket: 'Socket', form_factor: 'Form Factor',
+                max_memory: 'Max Memory', memory_slots: 'Memory Slots', color: 'Color'
+            },
+            memory: {
+                price: 'Price', speed_type: 'Type', speed_value: 'Speed',
+                modules_count: 'Module Count', modules_size: 'Module Size',
+                price_per_gb: 'Price per GB', color: 'Color',
+                first_word_latency: 'First Word Latency', cas_latency: 'CAS Latency'
+            },
+            powersupplies: {
+                price: 'Price', type: 'Type', efficiency: 'Efficiency',
+                wattage: 'Wattage', modular: 'Modular', color: 'Color'
+            },
+            cases: {
+                price: 'Price', type: 'Type', color: 'Color', psu: 'PSU Included',
+                side_panel: 'Side Panel', external_volume: 'Volume',
+                internal_35_bays: '3.5" Bays'
+            },
+            cpucoolers: {
+                price: 'Price', rpm_min: 'Min RPM', rpm_max: 'Max RPM',
+                noise_level: 'Noise Level', color: 'Color', size: 'Size'
+            },
+            case_fans: {
+                price: 'Price', size: 'Size', color: 'Color',
+                rpm_min: 'Min RPM', rpm_max: 'Max RPM',
+                airflow_min: 'Min Airflow', airflow_max: 'Max Airflow',
+                noise_min: 'Min Noise', noise_max: 'Max Noise', pwm: 'PWM'
+            },
+            internalharddrives: {
+                price: 'Price', capacity: 'Capacity', price_per_gb: 'Price per GB',
+                type: 'Type', cache: 'Cache', form_factor: 'Form Factor',
+                interface: 'Interface'
+            }
+        };
+        
+        const labels = fieldLabels[category] || {};
+        
+        for (const [key, value] of Object.entries(details)) {
+            if (key === 'id' || key === 'name' || value === null || value === '') continue;
+            
+            const label = labels[key] || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            let displayValue = value;
+            
+            if (key === 'price') {
+                displayValue = `$${parseFloat(value).toFixed(2)}`;
+            } else if (key.includes('clock')) {
+                displayValue = `${value} GHz`;
+            } else if (key === 'tdp' || key === 'wattage') {
+                displayValue = `${value} W`;
+            } else if (key.includes('rpm')) {
+                displayValue = `${value} RPM`;
+            } else if (key === 'memory' && category === 'gpus') {
+                displayValue = `${value} GB`;
+            } else if (key === 'max_memory') {
+                displayValue = `${value} GB`;
+            } else if (key === 'pwm') {
+                displayValue = value ? 'Yes' : 'No';
+            }
+            
+            html += `
+                <div class="part-detail-row">
+                    <div class="part-detail-label">${label}:</div>
+                    <div class="part-detail-value">${displayValue}</div>
+                </div>
+            `;
+        }
+        
+        return html || '<p style="text-align: center;">No details available.</p>';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.clickable-part').forEach(element => {
+            element.addEventListener('click', function() {
+                const partId = this.getAttribute('data-part-id');
+                const category = this.getAttribute('data-category');
+                openPartDetails(partId, category);
+            });
+        });
+    });
+
+    document.getElementById('partDetailsPopup').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closePartDetails();
+        }
+    });
+</script>
 
 {% endblock %}

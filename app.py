@@ -1205,11 +1205,11 @@ def my_build():
                 b.memory_id,
                 b.case_fan_id,
                 b.powersupply_id,
-                c.name AS case_name, c.price AS case_price,
-                cpc.name AS cpucooler_name, cpc.price AS cpucooler_price,
-                cpu.name AS cpu_name, cpu.price AS cpu_price,
-                gpu.name AS gpu_name, gpu.price AS gpu_price,
-                mot.name AS motherboard_name, mot.price AS motherboard_price,
+                b.case_id, c.name AS case_name, c.price AS case_price,
+                b.cpucooler_id, cpc.name AS cpucooler_name, cpc.price AS cpucooler_price,
+                b.cpu_id, cpu.name AS cpu_name, cpu.price AS cpu_price,
+                b.gpu_id, gpu.name AS gpu_name, gpu.price AS gpu_price,
+                b.motherboard_id, mot.name AS motherboard_name, mot.price AS motherboard_price,
                 pow.name AS powersupply_name, pow.price AS powersupply_price
             FROM builds b 
             LEFT JOIN cases c ON b.case_id = c.id 
@@ -1491,7 +1491,46 @@ def update_build_name():
             conn_search.close()
 
     return redirect(url_for('my_build', build_number=build_number))
-
+@app.route('/get_part_details')
+def get_part_details():
+    part_id = request.args.get('part_id')
+    category = request.args.get('category')
+    
+    if not part_id or not category:
+        return jsonify({"success": False, "message": "Missing parameters"}), 400
+    
+    valid_categories = [
+        'case_fans', 'cases', 'cpucoolers', 'cpus', 'gpus',
+        'internalharddrives', 'memory', 'motherboards', 'powersupplies'
+    ]
+    
+    if category not in valid_categories:
+        return jsonify({"success": False, "message": "Invalid category"}), 400
+    
+    conn = None
+    try:
+        conn = get_db_connection_search()
+        with conn.cursor() as cursor:
+            sql = f"SELECT * FROM {category} WHERE id = %s"
+            cursor.execute(sql, (part_id,))
+            part = cursor.fetchone()
+            
+            if not part:
+                return jsonify({"success": False, "message": "Part not found"}), 404
+            
+            return jsonify({
+                "success": True,
+                "name": part.get('name'),
+                "details": dict(part)
+            }), 200
+            
+    except Exception as e:
+        print(f"[ERROR] Fetching part details: {e}")
+        return jsonify({"success": False, "message": "Database error"}), 500
+    
+    finally:
+        if conn:
+            conn.close()
 @app.before_request
 def verify_session_validity():
     username = session.get('username')
