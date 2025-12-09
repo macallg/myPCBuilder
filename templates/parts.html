@@ -7,123 +7,117 @@
 
 {% block body %}
 
-<div class="top-nav">
-  <a href="{{ url_for('home') }}" class="home-button">Home</a>
-  <h1 class="page-title">Part Search</h1>
-</div>
+ <div class="top-nav">
+    <a href="{{ url_for('home') }}" class="home-button">Home</a>
+     <h1 class="page-title">Part Search</h1>
+  </div>
 
-<div class="search-container">
-  <input type="text" id="searchBox" placeholder="Search for a PC part...">
-  <select id="categorySelect">
-    <option value="case_fans">Case Fans</option>
-    <option value="cases">Cases</option>
-    <option value="cpucoolers">CPU Coolers</option>
-    <option value="cpus">CPUs</option>
-    <option value="gpus">GPUs</option>
-    <option value="internalharddrives">Internal Hard Drives</option>
-    <option value="memory">Memory</option>
-    <option value="motherboards">Motherboards</option>
-    <option value="powersupplies">Power Supplies</option>
-  </select>
-  <button id="compatibilityInfoBtn" type="button">ℹ️ Compatibility Info</button>
+  <div class="search-container">
+    <input type="text" id="searchBox" placeholder="Search for a PC part...">
+    <select id="categorySelect">
+      <option value="case_fans">Case Fans</option>
+      <option value="cases">Cases</option>
+      <option value="cpucoolers">CPU Coolers</option>
+      <option value="cpus">CPUs</option>
+      <option value="gpus">GPUs</option>
+      <option value="internalharddrives">Internal Hard Drives</option>
+      <option value="memory">Memory</option>
+      <option value="motherboards">Motherboards</option>
+      <option value="powersupplies">Power Supplies</option>
+    </select>
+    <button id="compatibilityInfoBtn" type="button">ℹ️ Compatibility Info</button>
+  </div>
 
-  <!-- Sort Filter dropdown (to the right of compatibility button) -->
-  <select id="sortSelect">
-    <option value="">Sort Filter</option>
-    <option value="name_asc">Name: A → Z</option>
-    <option value="name_desc">Name: Z → A</option>
-    <option value="price_asc">Price: Low → High</option>
-    <option value="price_desc">Price: High → Low</option>
-  </select>
-</div>
-
-<!-- Compatibility Info Modal -->
-<div id="compatibilityInfoModal" class="modal">
-  <div class="modal-content">
-    <span id="closeCompatibilityModal" class="close">&times;</span>
+  <!-- Compatibility Info Modal -->
+  <div id="compatibilityInfoModal" class="modal">
+    <div class="modal-content">
+      <span id="closeCompatibilityModal" class="close">&times;</span>
     <h2>Compatibility Checking</h2>
 
     <h3>✔️ What IS Checked</h3>
     <ul>
-      <li><strong>CPU ↔ Motherboard:</strong>
-        Socket compatibility based on CPU microarchitecture (AM4, AM5, LGA1700, etc.).
-      </li>
-      <li><strong>Memory ↔ Motherboard:</strong>
-        <ul>
-          <li>DDR generation must match the motherboard's supported DDR version.</li>
-          <li>Mixing DDR generations (e.g., DDR4 + DDR5) is blocked.</li>
-          <li>Total RAM sticks cannot exceed motherboard memory slot count.</li>
-          <li>Total RAM capacity cannot exceed the motherboard's maximum.</li>
-          <li>Mixed RAM module sizes produce a performance warning.</li>
-        </ul>
-      </li>
-      <li><strong>Motherboard ↔ Case:</strong>
-        Ensures motherboard form factor (ATX / MicroATX / Mini-ITX) fits inside the case type.
-      </li>
-      <li><strong>PSU ↔ Case:</strong>
-        <ul>
-          <li><strong>Errors:</strong></li>
-          <ul>
-            <li>ATX PSU cannot fit in Mini-ITX cases.</li>
-            <li>Mini-ITX PSUs require Mini-ITX cases.</li>
-          </ul>
-          <li><strong>Warnings:</strong></li>
-          <ul>
-            <li>SFX PSU in ATX/MicroATX cases — adapter bracket required.</li>
-            <li>TFX PSU support uncertain due to case dimensions not provided.</li>
-            <li>Flex ATX PSU may not fit unless the case is HTPC or Mini-ITX.</li>
-          </ul>
-        </ul>
-      </li>
+        <li><strong>CPU ↔ Motherboard:</strong>  
+            Socket compatibility based on CPU microarchitecture (AM4, AM5, LGA1700, etc.).
+        </li>
+
+        <li><strong>Memory ↔ Motherboard:</strong>
+            <ul>
+                <li>DDR generation must match the motherboard's supported DDR version.</li>
+                <li>Mixing DDR generations (e.g., DDR4 + DDR5) is blocked.</li>
+                <li>Total RAM sticks cannot exceed motherboard memory slot count.</li>
+                <li>Total RAM capacity cannot exceed the motherboard's maximum.</li>
+                <li>Mixed RAM module sizes produce a performance warning.</li>
+            </ul>
+        </li>
+
+        <li><strong>Motherboard ↔ Case:</strong>  
+            Ensures motherboard form factor (ATX / MicroATX / Mini-ITX) fits inside the case type.
+        </li>
+
+        <li><strong>PSU ↔ Case:</strong>
+            <ul>
+                <li><strong>Errors:</strong></li>
+                <ul>
+                    <li>ATX PSU cannot fit in Mini-ITX cases.</li>
+                    <li>Mini-ITX PSUs require Mini-ITX cases.</li>
+                </ul>
+
+                <li><strong>Warnings:</strong></li>
+                <ul>
+                    <li>SFX PSU in ATX/MicroATX cases — adapter bracket required.</li>
+                    <li>TFX PSU support uncertain due to case dimensions not provided.</li>
+                    <li>Flex ATX PSU may not fit unless the case is HTPC or Mini-ITX.</li>
+                </ul>
+            </ul>
+        </li>
     </ul>
 
     <h3>⚠️ What is NOT Checked (Due to missing data)</h3>
     <ul>
-      <li>GPU length vs. case GPU clearance.</li>
-      <li>CPU cooler height vs. case cooler clearance.</li>
-      <li>PSU physical clearance depth.</li>
-      <li>Radiator/AIO sizes supported by the case.</li>
-      <li>Case fan size/quantity support.</li>
-      <li>Power budget (no wattage or TDP calculations).</li>
-      <li>M.2/NVMe slot count or PCIe generation compatibility.</li>
-      <li>SATA port count or storage lane limits.</li>
+        <li>GPU length vs. case GPU clearance.</li>
+        <li>CPU cooler height vs. case cooler clearance.</li>
+        <li>PSU physical clearance depth.</li>
+        <li>Radiator/AIO sizes supported by the case.</li>
+        <li>Case fan size/quantity support.</li>
+        <li>Power budget (no wattage or TDP calculations).</li>
+        <li>M.2/NVMe slot count or PCIe generation compatibility.</li>
+        <li>SATA port count or storage lane limits.</li>
     </ul>
 
     <h3>Notes</h3>
     <p>
-      Compatibility checks use only the information stored in the database.
-      Always verify physical dimensions and electrical requirements when building a real PC.
+        Compatibility checks use only the information stored in the database.  
+        Always verify physical dimensions and electrical requirements when building a real PC.
     </p>
+</div>
   </div>
+
+  <div id="loadingSpinner">Searching...</div>
+  <p id="noResults" style="display:none;">No results found.</p>
+
+  <div class ="table-wrapper">
+    <table id="resultsTable">
+      <thead><tr></tr></thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+  </div>
+
+  <div id="paginationContainer" style="display:none;">
+    <button id="prevPage">Previous</button>
+    <span id="pageInfo"></span>
+    <button id="nextPage">Next</button>
 </div>
 
-<div id="loadingSpinner">Searching...</div>
-<p id="noResults" style="display:none;">No results found.</p>
+  <div id="buildContainer">
+    <h2>Your Build</h2>
+    <ul id="buildList"></ul>
+    <p id="totalPrice">Total: $0.00</p>
+    <button id="clearBuildBtn">Clear Build</button>
+    <button id="saveBuildBtn">Save Build</button>
 
-<div class="table-wrapper">
-  <table id="resultsTable">
-    <thead><tr></tr></thead>
-    <tbody id="resultsBody"></tbody>
-  </table>
-</div>
-
-<div id="paginationContainer" style="display:none;">
-  <button id="prevPage">Previous</button>
-  <span id="pageInfo"></span>
-  <button id="nextPage">Next</button>
-</div>
-
-<div id="buildContainer">
-  <h2>Your Build</h2>
-  <ul id="buildList"></ul>
-  <p id="totalPrice">Total: $0.00</p>
-  <button id="clearBuildBtn">Clear Build</button>
-  <button id="saveBuildBtn">Save Build</button>
-</div>
-
-<div class="submit-button-container">
-  <a href="{{ url_for('submit_part') }}" class="submit-part-btn">Request a New Part</a>
-</div>
-
-<script type="module" src="{{ url_for('static', filename='js/parts.js') }}"></script>
+  </div>
+  <div class="submit-button-container">
+    <a href="{{ url_for('submit_part') }}" class="submit-part-btn">Request a New Part</a>
+  </div>
+  <script type="module" src="{{ url_for('static', filename='js/parts.js') }}"></script>
 {% endblock %}
